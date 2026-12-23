@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>多讀幾年真的比較賺嗎？職涯人生模擬器 5.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              400: '#FB923C',
+              500: '#FF6B2C',
+              600: '#EA580C',
+              700: '#C2410C'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button {
+      touch-action: manipulation;
+    }
+    .card-modular {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    .card-alt-light {
+      background: #FFFFFF;
+      border: 1.5px solid #FCD34D;
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.08);
+    }
+    .card-selected-ac {
+      border-color: #FF6B2C !important;
+      background: #FFF7ED !important;
+      box-shadow: 0 0 0 2px rgba(255, 107, 44, 0.25);
+    }
+    .card-selected-alt {
+      border-color: #F59E0B !important;
+      background: #FFFBEB !important;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5); }
+      50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+    .danger-pulse {
+      animation: dangerPulse 1.4s infinite;
+      border-color: #F43F5E !important;
+    }
+    @keyframes charBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes charJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-18px) scale(1.04); }
+      70% { transform: translateY(-4px) scale(0.98); }
+    }
+    @keyframes charShock {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(18px); }
+    }
+    @keyframes sweatDrop {
+      0% { opacity: 0; transform: translateY(0); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(14px); }
+    }
+    @keyframes eqPulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1.1); }
+    }
+    @keyframes steamRise {
+      0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+      50% { opacity: 0.75; }
+      100% { opacity: 0; transform: translateY(-18px) scale(1.25); }
+    }
+    @keyframes blinkLed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(1.1); }
+    }
+    .anim-bob { animation: charBob 2.2s ease-in-out infinite; }
+    .anim-jump { animation: charJump 0.55s ease-out 2; }
+    .anim-shock { animation: charShock 0.35s ease-in-out 2; }
+    .anim-cloud { animation: cloudDrift 14s ease-in-out infinite; }
+    .anim-sweat { animation: sweatDrop 1.3s ease-in infinite; }
+    .anim-eq { transform-box: fill-box; transform-origin: bottom; animation: eqPulse 0.9s ease-in-out infinite; }
+    .anim-steam { animation: steamRise 2.2s ease-out infinite; }
+    .anim-led { animation: blinkLed 1.4s ease-in-out infinite; }
+    .fx-float { animation: floatUpFade 1.5s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen transition-colors duration-300">
+
+  <!-- Toast 訊息提示 -->
+  <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] w-max px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-black text-center leading-snug shadow-2xl border border-white/20"></div>
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 text-slate-900">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-brand-500 to-amber-500 text-white font-black flex items-center justify-center shadow shrink-0 text-sm sm:text-base">📊</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-black text-slate-900 truncate">多讀幾年真的比較賺嗎？</h1>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-black bg-brand-600 text-white rounded shrink-0">5.0 像素圖鑑版</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="toggleSFX()" id="btn-sfx" class="min-h-[36px] px-2.5 py-1.5 text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition flex items-center gap-1 border border-slate-200">
+          <span id="sfx-icon">🔊</span>
+          <span class="hidden sm:inline" id="sfx-label">音效開</span>
+        </button>
+        <button onclick="openGalleryModal()" class="min-h-[36px] px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-black text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-lg transition flex items-center gap-1.5 border border-amber-300">
+          <span>🏆</span>
+          <span class="hidden sm:inline">結局圖鑑</span>
+          <span id="header-gallery-count" class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px]">0/20</span>
+        </button>
+        <button id="headerRestartBtn" onclick="goSetup()" class="hidden min-h-[36px] px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          重投胎
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4 sm:space-y-5">
+
+    <!-- ==================== SCREEN 1: 開局投胎與職業選擇 ==================== -->
+    <section id="screen-setup" class="fade-in space-y-5">
+      <!-- 頂部介紹與難度選擇 -->
+      <div class="card-modular p-5 sm:p-6 bg-gradient-to-br from-white to-orange-50/70 border-orange-200 text-slate-900">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700 text-xs font-black">
+              ✨ 5.0 像素圖鑑版：23 職業像素角色 × 醫法執照軌 × 結算回歸專題報告
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">你的基因與原生家庭已隨機生成</h2>
+          </div>
+          <div class="shrink-0 bg-white/90 p-3 rounded-xl border border-orange-200 space-y-2 md:w-72">
+            <div class="text-xs font-black text-slate-700">🎮 選擇遊戲難度</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setDifficulty('easy')" id="diff-easy" class="py-2.5 sm:py-1.5 px-2 rounded-lg text-xs font-black border transition">🌱 體驗</button>
+              <button onclick="setDifficulty('hard')" id="diff-hard" class="py-2.5 sm:py-1.5 px-2 rounded-lg text-xs font-black border transition">🔥 寫實</button>
+              <button onclick="setDifficulty('hell')" id="diff-hell" class="py-2.5 sm:py-1.5 px-2 rounded-lg text-xs font-black border transition">💀 地獄</button>
+            </div>
+            <p id="diff-desc" class="text-[11px] text-slate-500 leading-snug"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 隨機投胎與能力微調 -->
+      <div class="card-modular p-4 sm:p-5 space-y-3.5 text-slate-900">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-black text-slate-500">🧬 原生家庭：</span>
+              <span id="birth-bg-name" class="text-sm sm:text-base font-black text-slate-900">雙薪小康家庭</span>
+              <span id="birth-bg-cash" class="px-2 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-700">啟動資金 +$15k</span>
+            </div>
+            <p id="birth-bg-desc" class="text-xs text-slate-500 leading-snug"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span class="text-xs font-black text-brand-600 bg-orange-50 px-3 py-2 rounded-lg border border-orange-200">
+              自由微調：<span id="tweak-pts">8</span> 點
+            </span>
+            <button onclick="rollBirth(true)" id="btn-reroll" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition">
+              🎲 重新投胎 (<span id="reroll-left">3</span>)
+            </button>
+          </div>
+        </div>
+        <div id="birth-skills-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 陣營與職業選擇 -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <h3 class="text-lg sm:text-xl font-black text-slate-900" id="faction-heading">選擇職涯陣營與路線（共 23 種）</h3>
+          <div class="grid grid-cols-2 sm:flex w-full sm:w-auto gap-1 bg-slate-200/90 p-1 rounded-xl">
+            <button onclick="switchFaction('academic')" id="tab-ac" class="px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition text-center">🎓 學歷受僱派 (17)</button>
+            <button onclick="switchFaction('alt')" id="tab-alt" class="px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black transition text-center">🔥 非學歷實戰 (6)</button>
+          </div>
+        </div>
+
+        <!-- 陣營 A -->
+        <div id="panel-faction-ac" class="space-y-4 text-slate-900">
+          <div id="degree-section-box" class="card-modular p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-black text-slate-800">1. 選擇學歷策略（學士 22歲起跑 vs. 碩士 24歲起跑）</span>
+              <span class="text-xs text-slate-500">碩士多背 $36k 學費 + 2 年零薪機會成本，享報告真實溢酬</span>
+            </div>
+            <div id="degree-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div id="license-notice-box" class="hidden card-modular p-4 sm:p-5 bg-amber-50/70 border-amber-300 space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500 text-white text-xs font-black">📜 國家執照與實務經驗軌</span>
+              <span id="license-notice-title" class="text-sm font-black text-slate-900">醫學系 / 法律系不計算碩士學歷溢酬</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              我們的實證報告並無此科系之學士／碩士溢酬數據；實務上該領域的核心競爭力取決於<strong>「國家專技執照（國考）與臨床／辦案年資經驗」</strong>，且開局需具備 <strong>專業實戰 ≥ 38</strong> 才可報考錄取。
+            </p>
+          </div>
+
+          <div class="card-modular p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-black text-slate-800">2. 選擇主修科系（17 大專業學系像素圖鑑）</span>
+              <span class="text-xs text-slate-500">🩺醫學系／⚖️法律系需「專業實戰 ≥ 38」解鎖</span>
+            </div>
+            <div id="ac-career-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+        </div>
+
+        <!-- 陣營 B -->
+        <div id="panel-faction-alt" class="hidden card-alt-light p-5 space-y-4 text-slate-900">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 pb-3">
+            <div>
+              <span class="text-xs font-black text-amber-600 uppercase tracking-wider">High Risk · High Reward · Tax Blindspot</span>
+              <h4 class="text-lg font-black text-slate-900">非學歷實戰派：18 歲免學費起跑 × 統計盲區現金流</h4>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold">🎤 歌手/舞者需開局「專業實戰 ≥ 42」才可解鎖</span>
+          </div>
+          <div id="alt-career-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- 啟動按鈕 -->
+      <div class="pt-1 pb-6 flex justify-center">
+        <button onclick="startGame()" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-brand-500 to-amber-500 hover:from-brand-600 hover:to-amber-600 text-white font-black text-base sm:text-lg shadow-xl transition transform active:scale-95">
+          🚀 開始 18 ➔ 65 歲職涯人生模擬
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: 主遊戲推演 (極簡直觀版) ==================== -->
+    <section id="screen-game" class="hidden fade-in space-y-3">
+      <!-- 頂部時間軸 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+          <span id="hud-stage-badge" class="px-2 py-0.5 rounded bg-brand-500 text-white font-black shrink-0">Stage 1/7</span>
+          <span id="hud-age-title" class="font-black text-xs sm:text-sm">18–21歲 求學累積期</span>
+          <span id="hud-job-badge" class="hidden sm:inline px-2 py-0.5 rounded bg-white/15 text-[11px] shrink-0">資訊工程·學士</span>
+          <span id="hud-diff-badge" class="px-1.5 py-0.5 rounded bg-red-600 text-[10px] font-black shrink-0">🔥 寫實高難</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+          <span id="hud-flags-count" class="text-[11px] text-amber-300">🔗 伏筆: 0</span>
+          <div class="flex-1 sm:flex-none sm:w-28 h-2 bg-white/20 rounded-full overflow-hidden">
+            <div id="hud-progress" class="h-full bg-brand-500 transition-all duration-500" style="width:14%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 像素小人動態舞台 -->
+      <div id="stage-wrapper" onclick="pokeAvatar()" class="cursor-pointer relative w-full h-[185px] sm:h-[215px] rounded-2xl overflow-hidden shadow-xl border-2 border-orange-200/80 bg-slate-900 select-none">
+        <div id="svg-stage-container" class="w-full h-full"></div>
+        <div id="os-bubble" class="absolute top-2.5 left-2.5 sm:top-3 sm:left-4 max-w-[90%] sm:max-w-md bg-white/95 text-slate-900 px-3 py-1.5 rounded-2xl rounded-bl-sm shadow-lg border border-orange-200 text-[11px] sm:text-sm font-black leading-snug transition-all duration-300">
+          💬 載入人生中...
+        </div>
+        <div id="stage-scene-tag" class="absolute bottom-2 right-2 sm:top-3 sm:bottom-auto sm:right-3 px-2 sm:px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur text-white text-[10px] sm:text-[11px] font-bold border border-white/15 max-w-[56%] truncate">
+          🏫 大學校園
+        </div>
+        <div class="absolute bottom-2 left-2 sm:left-3 px-2 py-0.5 rounded-md bg-black/50 text-white/90 text-[10px] font-bold pointer-events-none">
+          👆 點擊互動
+        </div>
+        <div id="stage-fx-layer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+      </div>
+
+      <!-- 4 大核心數值條 -->
+      <div id="game-hud" class="p-2.5 rounded-2xl bg-slate-900 text-white shadow-lg">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div id="hud-box-nw" class="bg-black/30 rounded-xl p-2 border border-white/10">
+            <div class="text-[11px] opacity-75">💰 實際淨資產</div>
+            <div id="hud-nw" class="text-base sm:text-lg font-black text-amber-400">$0k</div>
+            <div id="hud-nw-sub" class="text-[10px] text-emerald-300">🛡️ 40歲前免清算</div>
+          </div>
+          <div id="hud-box-hp" class="bg-black/30 rounded-xl p-2 border border-white/10">
+            <div class="text-[11px] opacity-75">❤️ 健康度 (HP)</div>
+            <div id="hud-hp" class="text-base sm:text-lg font-black text-emerald-400">85 / 100</div>
+            <div id="hud-hp-sub" class="text-[10px] opacity-75">體力狀態良好</div>
+          </div>
+          <div class="bg-black/30 rounded-xl p-2 border border-white/10">
+            <div class="text-[11px] opacity-75">📈 職涯狀態倍率</div>
+            <div id="hud-mult" class="text-base sm:text-lg font-black text-orange-300">×1.00</div>
+            <div id="hud-mult-sub" class="text-[10px] opacity-75">核心達標 0/3</div>
+          </div>
+          <div class="bg-black/30 rounded-xl p-2 border border-white/10">
+            <div class="text-[11px] opacity-75">🧾 國稅局帳面累計</div>
+            <div id="hud-tax" class="text-base sm:text-lg font-black text-sky-300">$0k</div>
+            <div id="hud-tax-sub" class="text-[10px] opacity-75">揭露率 100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主操作區 + 精簡側欄 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- 左側主操作卡 -->
+        <div class="lg:col-span-7 space-y-4 text-slate-900">
+          <!-- Step 1: 階段重心 -->
+          <div id="panel-focus" class="hidden card-modular p-5 sm:p-6 border-t-4 border-t-brand-500 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded bg-brand-100 text-brand-700 text-xs font-black">Step 1 · 階段重心</span>
+              <span id="focus-stage-label" class="text-xs font-bold text-slate-500">18–21歲</span>
+            </div>
+            <h3 class="text-xl font-black text-slate-900">決定本階段的成長方向</h3>
+            <p class="text-xs sm:text-sm text-slate-500">
+              選完後將觸發 <strong>3 則專屬突發事件</strong>（人生本就充滿意外，沒有 100% 絕對安全的選擇，連最穩健的策略也可能遭遇黑天鵝！）。
+            </p>
+            <div id="focus-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Step 2: 突發事件 -->
+          <div id="panel-event" class="hidden card-modular p-5 sm:p-6 border-t-4 border-t-slate-900 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="ev-counter" class="px-2.5 py-1 rounded-md bg-slate-900 text-white text-xs font-black">事件 1 / 3</span>
+                <span id="ev-badge" class="px-2.5 py-1 rounded-md text-xs font-black bg-orange-100 text-brand-700">📌 科系專屬劇情</span>
+              </div>
+              <span id="ev-flag-hint" class="hidden text-[11px] font-black text-purple-600">🔗 觸發先前的伏筆！</span>
+            </div>
+            <h3 id="ev-title" class="text-xl font-black text-slate-900 leading-snug">事件標題</h3>
+            <p id="ev-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div id="ev-choices" class="space-y-2.5 pt-1"></div>
+
+            <!-- 擲骰結果 -->
+            <div id="ev-result" class="hidden p-4 rounded-xl border-2 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="res-banner-status" class="px-2.5 py-1 rounded text-xs font-black"></span>
+                <span id="res-banner-roll" class="text-xs font-black text-slate-600"></span>
+              </div>
+              <p id="res-banner-text" class="text-sm font-bold text-slate-800 leading-relaxed"></p>
+              <div id="res-banner-deltas" class="flex flex-wrap gap-1.5 text-xs font-black"></div>
+              <button id="ev-next-btn" onclick="nextAfterEvent()" class="w-full py-3.5 bg-brand-500 hover:bg-brand-600 text-white font-black rounded-xl shadow transition">
+                繼續 ➔
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: 階段財務結算 -->
+          <div id="panel-settle" class="hidden card-modular p-5 sm:p-6 border-t-4 border-t-emerald-500 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-xs font-black">Step 3 · 階段結算</span>
+              <span id="settle-stage-name" class="text-xs font-bold text-slate-500"></span>
+            </div>
+            <h3 id="settle-headline" class="text-xl font-black text-slate-900"></h3>
+            <div id="settle-breakdown" class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs sm:text-sm"></div>
+            <div id="settle-alert" class="hidden p-3 rounded-xl text-xs font-black"></div>
+            <button id="settle-next-btn" onclick="advanceStage()" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-black rounded-xl shadow transition">
+              進入下一個人生階段 ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- 右側精簡能力膠囊 + 頁籤 -->
+        <div class="lg:col-span-5 space-y-3.5 text-slate-900">
+          <div class="card-modular p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-black text-slate-900">🎯 六維能力（★為職業核心）</h3>
+              <span id="stage-req-tag" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-black">門檻：35</span>
+            </div>
+            <div id="live-skills" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="card-modular p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <div class="flex gap-1 bg-slate-100 p-0.5 rounded-lg">
+                <button onclick="switchSideTab('chart')" id="side-tab-chart" class="px-2.5 py-1 rounded-md text-xs font-black bg-white text-brand-600 shadow-sm transition">📈 資產走勢</button>
+                <button onclick="switchSideTab('log')" id="side-tab-log" class="px-2.5 py-1 rounded-md text-xs font-black text-slate-500 hover:text-slate-800 transition">📜 人生日誌</button>
+              </div>
+              <span class="text-[10px] text-slate-400">橘:實質｜藍:帳面</span>
+            </div>
+            <div id="side-panel-chart" class="relative h-44 w-full">
+              <canvas id="liveChart"></canvas>
+            </div>
+            <div id="side-panel-log" class="hidden max-h-44 overflow-y-auto pr-1">
+              <div id="game-log" class="space-y-1.5 text-xs text-slate-600"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: 65 歲退休結算與報告實證 ==================== -->
+    <section id="screen-end" class="hidden fade-in space-y-5 text-slate-900">
+      <!-- 結局頭像與總評 -->
+      <div class="card-modular p-5 sm:p-7 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="end-tier-badge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-slate-950">SSR 結局</span>
+          <span id="end-job-summary" class="text-xs text-slate-300 font-bold"></span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div id="end-pixel-avatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/10 border-2 border-amber-400/50 flex items-center justify-center shrink-0 overflow-hidden shadow-lg p-1.5"></div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span id="end-icon" class="text-2xl sm:text-3xl">👑</span>
+              <h2 id="end-title" class="text-2xl sm:text-3xl font-black text-amber-300">結局名稱</h2>
+            </div>
+            <p id="end-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-white/10 text-center">
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-[11px] text-slate-300">💰 最終實際淨資產</div>
+            <div id="end-stat-nw" class="text-lg sm:text-xl font-black text-amber-400">$0k</div>
+            <div id="end-stat-twd" class="text-[10px] text-slate-400">約 NT$ 0 萬</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-[11px] text-slate-300">🧾 國稅局帳面累計</div>
+            <div id="end-stat-tax" class="text-lg sm:text-xl font-black text-sky-300">$0k</div>
+            <div id="end-stat-gap" class="text-[10px] text-slate-400">揭露比 100%</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-[11px] text-slate-300">❤️ 最終健康度</div>
+            <div id="end-stat-hp" class="text-lg sm:text-xl font-black text-emerald-400">80 / 100</div>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <div class="text-[11px] text-slate-300">✨ 黃金交叉年齡</div>
+            <div id="end-stat-cross" class="text-lg sm:text-xl font-black text-orange-300">35 歲</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 平行宇宙資產對照曲線 + 白話解說 -->
+      <div class="card-modular p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-black text-brand-600 uppercase">Parallel Universe Comparison</span>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">🌌 平行宇宙資產對照曲線（實質購買力 Constant USD）</h3>
+          </div>
+          <span id="end-cross-pill" class="px-3 py-1 rounded-full bg-orange-100 text-brand-700 text-xs font-black"></span>
+        </div>
+        <p id="end-parallel-desc" class="text-xs sm:text-sm text-slate-600"></p>
+        <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-relaxed">
+          <strong>💡 什麼是「平行基準」？</strong> 這是將你選的同一個科系（非學歷派則對照熱門資工系），假設在「沒有遇到你那些誇張突發事件、每年穩定領報告中位數薪水、扣除基本生活費並將結餘投入 5% 實質年化複利」所模擬出的理論標準線。你可以直接看自己這輩子的操作，有沒有跑贏平行宇宙裡的學士與碩士！
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="endParallelChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 國稅局統計盲區 + 六維能力雷達圖 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="card-modular p-5 space-y-3">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">🧾 國稅局眼中的你 vs. 真實的你</h3>
+          <p id="end-blindspot-text" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+          <div id="end-blindspot-bars" class="space-y-2.5 pt-2"></div>
+        </div>
+        <div class="card-modular p-5 space-y-3">
+          <h3 class="text-base sm:text-lg font-black text-slate-900">🕸️ 65 歲最終六維能力雷達圖</h3>
+          <div class="relative h-60 w-full"><canvas id="endRadarChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- 壓軸：回到我們的專題報告 -->
+      <div class="card-modular p-5 sm:p-6 bg-gradient-to-br from-orange-50/90 via-white to-amber-50/80 border-2 border-brand-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-orange-200 pb-3">
+          <div>
+            <span class="text-xs font-black text-brand-600 uppercase tracking-wider">Back To Our Presentation · Data Evidence</span>
+            <h3 class="text-lg sm:text-xl font-black text-slate-900">📊 回到我們的專題報告：你的人生驗證了哪些數據？</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-black">多讀幾年真的比較賺嗎？</span>
+        </div>
+        <div id="report-bridge-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm"></div>
+        <div class="p-4 rounded-xl bg-slate-900 text-white space-y-1.5">
+          <div class="text-xs font-black text-amber-400">🎯 專題總結三問（對應簡報 P.23）</div>
+          <p id="report-final-takeaway" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 底部行動按鈕 -->
+      <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 pb-8">
+        <button onclick="copyShareResult()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-black text-sm shadow transition">
+          📋 一鍵複製戰績分享
+        </button>
+        <button onclick="openGalleryModal()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-sm border border-amber-300 transition">
+          🏆 查看 20 結局圖鑑
+        </button>
+        <button onclick="goSetup()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm shadow transition">
+          🔄 重新投胎挑戰其他路線
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 20 結局圖鑑 Modal ==================== -->
+  <div id="gallery-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 text-slate-900">
+    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-xl font-black text-slate-900">🏆 職涯人生 20 種結局圖鑑</h3>
+          <p class="text-xs text-slate-500">已解鎖 <strong id="modal-unlocked-count" class="text-brand-600">0</strong> / 20 種結局 · 歷史最高淨資產：<strong id="modal-best-nw" class="text-emerald-600">$0k</strong></p>
+        </div>
+        <button onclick="closeGalleryModal()" class="w-10 h-10 rounded-full bg-slate-200 hover:bg-slate-300 font-black flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div id="gallery-grid" class="p-3.5 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Web Audio 純合成音效引擎（零外部音檔依賴）
+    // =========================================================================
+    let sfxEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click: () => playTone(520, 0.06, 'triangle', 0.06),
+      win: () => { playTone(523, 0.1, 'sine', 0.08, 0); playTone(659, 0.12, 'sine', 0.08, 0.08); playTone(784, 0.18, 'sine', 0.08, 0.16); },
+      fail: () => { playTone(280, 0.14, 'sawtooth', 0.06, 0); playTone(210, 0.22, 'sawtooth', 0.06, 0.12); },
+      cash: () => { playTone(880, 0.08, 'sine', 0.07, 0); playTone(1174, 0.16, 'sine', 0.08, 0.07); },
+      levelup: () => { playTone(440, 0.09, 'triangle', 0.07, 0); playTone(554, 0.09, 'triangle', 0.07, 0.08); playTone(659, 0.18, 'triangle', 0.08, 0.16); }
+    };
+
+    function toggleSFX() {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfx-icon').textContent = sfxEnabled ? '🔊' : '🔇';
+      document.getElementById('sfx-label').textContent = sfxEnabled ? '音效開' : '靜音';
+      if (sfxEnabled) SFX.click();
+    }
+
+    // =========================================================================
+    // 2. 報告實證數據庫（17 科系 + 6 非學歷職業 + ACS PUMS 年齡曲線）
+    // =========================================================================
+    const SKILL_KEYS = ['TECH', 'DISC', 'COMM', 'RESIL', 'ENG', 'FIN'];
+    const SKILL_META = {
+      TECH:  { name: '專業實戰', short: '專業', desc: '硬技術 / 證照 / 實戰作品' },
+      DISC:  { name: '工作態度', short: '態度', desc: '簡報 P.11 企業最重 82.2%' },
+      COMM:  { name: '溝通說服', short: '溝通', desc: '簡報 P.11 企業第二重 81.9%' },
+      RESIL: { name: '抗壓韌性', short: '抗壓', desc: '簡報 P.14 80% 新人最大痛點' },
+      ENG:   { name: '英文跨界', short: '英文', desc: '簡報 P.16 O*NET 六大領域共通高分' },
+      FIN:   { name: '財商風控', short: '財商', desc: '資產配置 / 稅務合規 / 商業敏感度' }
+    };
+
+    const DIFFS = {
+      easy: { label: '🌱 體驗模式', badgeClass: 'bg-emerald-600', livingMult: 0.85, reqShift: -6, probBonus: 8,  desc: '生活費較低、檢定成功率 +8%，適合輕鬆體驗劇情與圖鑑。' },
+      hard: { label: '🔥 寫實高難', badgeClass: 'bg-red-600',     livingMult: 1.00, reqShift: 0,  probBonus: 0,  desc: '標準實證通膨與 6% 負債複利，40 歲前免清算，平衡寫實。' },
+      hell: { label: '💀 地獄硬核', badgeClass: 'bg-purple-700',  livingMult: 1.15, reqShift: 6,  probBonus: -7, desc: '高生活費與更嚴格門檻，檢定 -7%，極限考驗風控與策略！' }
+    };
+
+    const BIRTH_BGS = [
+      { name: '雙薪小康家庭', cash: 15,  hp: 85, bonus: { DISC: 4 }, desc: '衣食無憂，給你安穩的起跑點與基本緊急預備金。' },
+      { name: '書香教授世家', cash: 20,  hp: 84, bonus: { ENG: 8, TECH: 4 }, desc: '從小全英文繪本與邏輯訓練，外語與學習力超前！' },
+      { name: '中產房貸家庭', cash: 5,   hp: 86, bonus: { RESIL: 6 }, desc: '家裡剛買房手頭較緊，但也磨練出你的務實與抗壓。' },
+      { name: '夜市生意家庭', cash: 12,  hp: 85, bonus: { COMM: 8, FIN: 4 }, desc: '從小在攤位幫忙算帳招呼客人，天生懂現金流與人心！' },
+      { name: '科技新貴二代', cash: 40,  hp: 82, bonus: { TECH: 6, FIN: 5 }, desc: '起手就有 $40k 啟動資金與業界視野，贏在起跑線！' },
+      { name: '單親堅韌家庭', cash: 0,   hp: 88, bonus: { RESIL: 10, DISC: 5 }, desc: '雖然沒有金援，但練就鋼鐵般的抗壓性與獨立精神。' },
+      { name: '原生家庭負債', cash: -18, hp: 84, bonus: { RESIL: 8, FIN: 6 }, desc: '地獄開局！18 歲就得幫忙扛 -$18k 家庭債務，逼出超強生存慾。' },
+      { name: '傳產中小企業主', cash: 32, hp: 83, bonus: { COMM: 6, FIN: 6 }, desc: '家裡開工廠，從小看盡商業談判與支票周轉。' },
+      { name: '藝術自由家庭', cash: 8,   hp: 87, bonus: { TECH: 8, COMM: 5 }, desc: '父母全力支持你的天賦與創意，專業實戰起點極高！' },
+      { name: '務農淳樸家庭', cash: 6,   hp: 92, bonus: { DISC: 7, RESIL: 5 }, desc: '作息規律、體格超強（開局 HP 92），吃苦耐勞！' }
+    ];
+
+    const ACS_CURVES = {
+      tech: [0.58, 0.78, 0.92, 1.00, 1.10, 1.10],
+      mgmt: [0.48, 0.68, 0.84, 1.00, 1.12, 1.12],
+      med:  [0.52, 0.72, 0.88, 1.00, 1.06, 1.06],
+      edu:  [0.56, 0.74, 0.86, 1.00, 1.10, 1.10],
+      hum:  [0.64, 0.82, 0.92, 1.00, 1.05, 1.08]
+    };
+
+    const ACADEMIC_CAREERS = [
+      { id: 'med',   name: '醫學系',     bSal: 150, mSal: 150, prem: null, noMasterPrem: true, minTech: 38, hrs: 46.5, curve: 'med',  cat: 'medicine', bgType: 'medicine', req: ['TECH', 'RESIL', 'DISC'] },
+      { id: 'ee',    name: '電機工程',   bSal: 122, mSal: 156, prem: 28.4, hrs: 41.7, curve: 'tech', cat: 'cs_ee',    bgType: 'tech',     req: ['TECH', 'ENG', 'RESIL'] },
+      { id: 'che',   name: '化學工程',   bSal: 119, mSal: 152, prem: 27.6, hrs: 41.5, curve: 'tech', cat: 'ind_eng',  bgType: 'ind',      req: ['TECH', 'DISC', 'RESIL'] },
+      { id: 'cs',    name: '資訊工程',   bSal: 114, mSal: 147, prem: 29.0, hrs: 41.0, curve: 'tech', cat: 'cs_ee',    bgType: 'tech',     req: ['TECH', 'ENG', 'RESIL'] },
+      { id: 'me',    name: '機械工程',   bSal: 109, mSal: 137, prem: 25.3, hrs: 41.5, curve: 'tech', cat: 'ind_eng',  bgType: 'ind',      req: ['TECH', 'DISC', 'ENG'] },
+      { id: 'civil', name: '土木工程',   bSal: 105, mSal: 122, prem: 16.4, hrs: 41.2, curve: 'tech', cat: 'ind_eng',  bgType: 'ind',      req: ['TECH', 'RESIL', 'COMM'] },
+      { id: 'econ',  name: '經濟學',     bSal: 102, mSal: 134, prem: 32.0, hrs: 40.8, curve: 'mgmt', cat: 'biz_fin',  bgType: 'fin',      req: ['FIN', 'ENG', 'COMM'] },
+      { id: 'fin',   name: '財務金融',   bSal: 101, mSal: 128, prem: 26.7, hrs: 41.8, curve: 'mgmt', cat: 'biz_fin',  bgType: 'fin',      req: ['FIN', 'RESIL', 'COMM'] },
+      { id: 'law',   name: '法律系',     bSal: 96,  mSal: 96,  prem: null, noMasterPrem: true, minTech: 38, hrs: 42.2, curve: 'mgmt', cat: 'law',      bgType: 'law',      req: ['COMM', 'DISC', 'ENG'] },
+      { id: 'phys',  name: '物理學',     bSal: 94,  mSal: 125, prem: 32.3, hrs: 40.0, curve: 'tech', cat: 'sci_math', bgType: 'sci',      req: ['TECH', 'ENG', 'FIN'] },
+      { id: 'math',  name: '數學與統計', bSal: 92,  mSal: 107, prem: 15.4, hrs: 40.0, curve: 'tech', cat: 'sci_math', bgType: 'sci',      req: ['TECH', 'FIN', 'ENG'] },
+      { id: 'acc',   name: '會計學',     bSal: 89,  mSal: 112, prem: 25.2, hrs: 41.5, curve: 'mgmt', cat: 'biz_fin',  bgType: 'fin',      req: ['DISC', 'FIN', 'RESIL'] },
+      { id: 'nurse', name: '護理學',     bSal: 84,  mSal: 112, prem: 33.1, hrs: 39.5, curve: 'med',  cat: 'med_bio',  bgType: 'med',      req: ['TECH', 'RESIL', 'COMM'] },
+      { id: 'mgmt',  name: '企業管理',   bSal: 82,  mSal: 101, prem: 23.3, hrs: 42.5, curve: 'mgmt', cat: 'biz_fin',  bgType: 'fin',      req: ['COMM', 'DISC', 'FIN'] },
+      { id: 'comm',  name: '大眾傳播',   bSal: 79,  mSal: 86,  prem: 9.3,  hrs: 36.5, curve: 'hum',  cat: 'hum_psy',  bgType: 'hum',      req: ['COMM', 'ENG', 'RESIL'] },
+      { id: 'bio',   name: '生物學',     bSal: 72,  mSal: 94,  prem: 31.9, hrs: 39.5, curve: 'med',  cat: 'med_bio',  bgType: 'med',      req: ['TECH', 'ENG', 'DISC'] },
+      { id: 'psy',   name: '心理學',     bSal: 64,  mSal: 79,  prem: 23.9, hrs: 38.0, curve: 'edu',  cat: 'hum_psy',  bgType: 'hum',      req: ['COMM', 'RESIL', 'ENG'] }
+    ];
+
+    const ALT_CAREERS = [
+      { id: 'trader',     name: '獨立交易員',          icon: '📈', sub: '期貨 / 加密貨幣 / 美股操盤', baseCash: 105, vol: 0.65, taxRate: 0.25, hrs: 48, hpDrain: 10, cat: 'trader',     bgType: 'trader',     req: ['FIN', 'RESIL', 'DISC'],  desc: '極端波動！牛市可年賺 $250k+，熊市插針隨時爆倉。報稅揭露率約 25%。' },
+      { id: 'contractor', name: '技術師傅 / 統包工頭', icon: '🔧', sub: '水電 / 木工 / 裝潢統包',     baseCash: 92,  vol: 0.25, taxRate: 0.35, hrs: 47, hpDrain: 11, cat: 'contractor', bgType: 'contractor', req: ['TECH', 'RESIL', 'COMM'], desc: '18歲免學費早賺日薪，後期升格統包收入爆發！須防建商跳票。報稅揭露率 35%。' },
+      { id: 'farmer',     name: '精緻農夫 / 青農',     icon: '🌾', sub: '高經濟作物 / 智慧溫室',      baseCash: 84,  vol: 0.45, taxRate: 0.20, hrs: 45, hpDrain: 9,  cat: 'farmer',     bgType: 'farm',       req: ['TECH', 'DISC', 'FIN'],   desc: '農業享免稅優惠（揭露率約 20%），精品直銷可年收破 $160k，但怕強颱寒流！' },
+      { id: 'vendor',     name: '夜市攤販 / 雞排老闆', icon: '🍗', sub: '排隊小吃 / 連鎖加盟',        baseCash: 95,  vol: 0.30, taxRate: 0.15, hrs: 52, hpDrain: 12, cat: 'vendor',     bgType: 'vendor',     req: ['COMM', 'DISC', 'RESIL'], desc: '全現金流報稅揭露率僅 15%！怕漲租與查稅，做大開連鎖直接財富自由。' },
+      { id: 'singer',     name: '獨立歌手 / 創作藝人', icon: '🎤', sub: '串流版稅 / 巡演 / 商業代言', baseCash: 118, vol: 0.85, taxRate: 0.30, hrs: 46, hpDrain: 9,  cat: 'singer',     bgType: 'singer',     req: ['TECH', 'COMM', 'RESIL'], minTech: 42, desc: '【極高天賦門檻】贏者全拿市場！一首神曲版稅吃一輩子，沒紅前只能跑場苦撐。' },
+      { id: 'dancer',     name: '職業舞者 / 編舞老師', icon: '💃', sub: '巨星巡演 / 國際賽 / 舞室',   baseCash: 96,  vol: 0.55, taxRate: 0.25, hrs: 50, hpDrain: 13, cat: 'dancer',     bgType: 'dancer',     req: ['TECH', 'RESIL', 'DISC'], minTech: 42, desc: '【極高天賦門檻】靠硬實力殺進世界賽與巨星團隊！高體能消耗，35歲後需轉型編舞教學。' }
+    ];
+
+    const STAGES = [
+      { idx: 0, label: '18–21歲 求學 / 社會闖蕩期', shortAge: '22歲', years: 4, req: 32, living: 20, acsIdx: -1 },
+      { idx: 1, label: '22–24歲 剛入職場 / 讀研期', shortAge: '25歲', years: 3, req: 40, living: 30, acsIdx: 0 },
+      { idx: 2, label: '25–29歲 職涯初期衝刺',      shortAge: '30歲', years: 5, req: 48, living: 38, acsIdx: 1 },
+      { idx: 3, label: '30–34歲 快速成長期',        shortAge: '35歲', years: 5, req: 56, living: 44, acsIdx: 2 },
+      { idx: 4, label: '35–44歲 壯年主力期',        shortAge: '45歲', years: 10, req: 64, living: 50, acsIdx: 3 },
+      { idx: 5, label: '45–54歲 資深成熟期',        shortAge: '55歲', years: 10, req: 70, living: 48, acsIdx: 4 },
+      { idx: 6, label: '55–64歲 職涯後期收官',      shortAge: '65歲', years: 10, req: 72, living: 42, acsIdx: 5 }
+    ];
+
+    const FOCUS_LIST = [
+      { id: 'grind',  icon: '🔥', title: '爆肝衝專業與實戰', desc: '專業實戰 +11、態度 +5，但消耗 HP -8', eff: { TECH: 11, DISC: 5, hp: -8 } },
+      { id: 'soft',   icon: '🗣️', title: '經營人脈與跨界英文', desc: '溝通 +9、英文 +9、抗壓 +4，微耗 HP -3', eff: { COMM: 9, ENG: 9, RESIL: 4, hp: -3 } },
+      { id: 'invest', icon: '📊', title: '精研財商與抗壓風控', desc: '財商 +11、抗壓 +7，穩健強化財務護城河', eff: { FIN: 11, RESIL: 7, hp: -2 } },
+      { id: 'heal',   icon: '🌿', title: '健身養生與節奏重整', desc: '回復 HP +18、抗壓 +5、態度 +4，為長跑續命', eff: { RESIL: 5, DISC: 4, hp: 18 } }
+    ];
+
+    const ENDINGS = [
+      { id: 'ssr_legend',   tier: 'SSR', icon: '👑', name: '跨界傳奇大亨',       hint: '最終淨資產 ≥ $4000k 且健康 ≥ 50', desc: '你不只徹底擊敗了平行宇宙的市場基準，更兼顧了健康與財富，成為簡報案例中人人稱羨的人生勝利組！' },
+      { id: 'ssr_phoenix',  tier: 'SSR', icon: '🔥', name: '絕地逆襲的鳳凰',     hint: '原生家庭負債開局，最終淨資產 ≥ $2200k', desc: '背負家庭債務起跑的你，憑著鋼鐵韌性與精準判斷，親手改寫了原生家庭的命運劇本！' },
+      { id: 'sr_med_god',   tier: 'SR',  icon: '🩺', name: '杏林名醫院長',       hint: '醫學系且淨資產 ≥ $2600k、健康 ≥ 45', desc: '撐過高工時與醫療高壓考驗，你以高超醫術與口碑建立起頂尖診所與財富護城河！' },
+      { id: 'sr_law_part',  tier: 'SR',  icon: '⚖️', name: '王牌合夥大律師',     hint: '法律系且淨資產 ≥ $2200k、溝通 ≥ 72', desc: '從艱難的司律國考一路打進跨國商業訴訟，成為企業爭相禮聘的頂尖合夥人！' },
+      { id: 'sr_singer',    tier: 'SR',  icon: '🎤', name: '金曲巡演巨星',       hint: '獨立歌手且淨資產 ≥ $2000k、專業 ≥ 75', desc: '靠著無可取代的創作實戰力殺出紅海，萬人小巨蛋巡演與串流版稅讓你名利雙收！' },
+      { id: 'sr_dancer',    tier: 'SR',  icon: '💃', name: '世界級編舞教父',     hint: '職業舞者且淨資產 ≥ $1600k、專業 ≥ 75', desc: '從國際大賽冠軍成功轉型為頂尖編舞總監與連鎖舞室創辦人，燃燒熱血也守住荷包！' },
+      { id: 'sr_trader',    tier: 'SR',  icon: '📈', name: '華爾街孤狼操盤手',   hint: '獨立交易員且淨資產 ≥ $2400k', desc: '在無數次暴漲暴跌與插針中嚴守紀律活了下來，靠複利與高勝率系統實現徹底財務自由！' },
+      { id: 'sr_tycoon',    tier: 'SR',  icon: '🕶️', name: '稅務盲區隱形富豪',   hint: '非學歷派且淨資產 ≥ $2000k、揭露率 < 45%', desc: '你就是傳說中「三叔公級」的隱形冠軍！國稅局資料庫看不到你的實力，實際現金流卻屌打高學歷白領。' },
+      { id: 'sr_master',    tier: 'SR',  icon: '🎓', name: '高溢酬碩士大贏家',   hint: '碩士學歷、淨資產 ≥ $2400k 且跑贏學士基準', desc: '你完美印證了報告 P.4 的碩士溢酬威力！雖然晚兩年出社會，但中後期黃金交叉後一路絕塵！' },
+      { id: 'sr_soft',      tier: 'SR',  icon: '🌟', name: '軟實力全能統帥',     hint: '四項軟實力平均 ≥ 78 且淨資產 ≥ $1500k', desc: '驗證了報告 P.11 與 P.16：態度、溝通、抗壓與英文才是跨領域通殺的終極護城河！' },
+      { id: 'sr_farmer',    tier: 'SR',  icon: '🌾', name: '智慧農業科技教父',   hint: '精緻農夫、淨資產 ≥ $1600k 且專業 ≥ 70', desc: '把傳統農業升級為高毛利精品直銷與智慧溫室，誰說務農不能年收百萬美金？' },
+      { id: 'sr_vendor',    tier: 'SR',  icon: '🍗', name: '國民小吃連鎖霸主',   hint: '夜市攤販、淨資產 ≥ $1600k 且溝通 ≥ 70', desc: '從夜市小小油鍋起家，一路做到全台加盟與中央廚房，現金流穩到連銀行都搶著拜訪你！' },
+      { id: 'sr_boss',      tier: 'SR',  icon: '🏗️', name: '百億案場統包董座',   hint: '技術師傅、淨資產 ≥ $1800k 且健康 ≥ 45', desc: '18 歲免學費練就一身硬底子工班技術，成功晉升營建裝潢統包大老闆！' },
+      { id: 'r_early',      tier: 'R',   icon: '🚀', name: '早賺早累積實戰派',   hint: '學士學歷、淨資產 ≥ $1500k 且跑贏碩士基準', desc: '早兩年進職場加上早期複利與超強執行力，讓你用學士學歷成功逆襲平行宇宙的碩士！' },
+      { id: 'r_sickrich',   tier: 'R',   icon: '🏥', name: '用肝換錢的富豪',     hint: '淨資產 ≥ $1800k 但最終健康 < 35', desc: '存摺數字非常驚人，但長年高工時讓你把大半退休金都送給了高級病房。健康才是最大的複利！' },
+      { id: 'r_cage',       tier: 'R',   icon: '💼', name: '黃金手銬上班族',     hint: '學歷派、淨資產 $1000k–$2300k 且健康 35–54', desc: '薪水體面、繳稅透明、保值度高，卻也在高工時與房貸壓力間過完了典型中產的一生。' },
+      { id: 'r_zen',        tier: 'R',   icon: '🍵', name: '知足常樂慢活大師',   hint: '最終健康 ≥ 72 且淨資產 $400k–$1499k', desc: '你不追求極端暴富，卻守住了絕佳的身心健康與生活品質，在人生四象限裡找到了最舒服的平衡。' },
+      { id: 'n_ordinary',   tier: 'N',   icon: '🏠', name: '平穩安度晚年',       hint: '安全抵達 65 歲退休（無破產無過勞）', desc: '雖然沒能大富大貴，但在通膨與職場波折中穩穩站住腳跟，平安健康迎來 65 歲退休生活。' },
+      { id: 'bad_icu',      tier: 'BAD', icon: '🚑', name: '過勞送進 ICU',       hint: '途中健康度歸零 (HP ≤ 0)', desc: '長期忽視身體警訊、透支肝臟與睡眠，還沒等到 65 歲退休就被救護車提前結束職涯！' },
+      { id: 'bad_bankrupt', tier: 'BAD', icon: '📉', name: '中年債務清算破產',   hint: '40 歲後資產跌破 -$100k 觸發清算', desc: '40 歲前的負債滾雪球加上高風險槓桿反噬，最終無法承受 6% 複利利息而被迫宣告破產清算！' }
+    ];
+
+    // =========================================================================
+    // 3. 16-bit 復古像素角色圖鑑引擎 (24x24 crispEdges) + 動態舞台
+    // =========================================================================
+    function buildPixelCharSVG(careerId, opts = {}) {
+      const { isTired = false, ageStage = 1, isStudent = false, isMaster = false, animState = 'idle', stageMode = false } = opts;
+      const px = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+      const OL = '#1E293B';
+      const SKIN = isTired ? '#FDE68A' : '#FDBA8C';
+      const CHEEK = '#F87171';
+
+      let hair = ageStage >= 5 ? '#CBD5E1' : (ageStage >= 4 ? '#475569' : '#451A03');
+      let body = '#3B82F6';
+      let inner = '#EFF6FF';
+      let tie = '';
+      let pants = '#1E293B';
+      let shoes = '#0F172A';
+      let hat = '';
+      let faceExtra = '';
+      let propL = '';
+      let propR = '';
+      let bgProp = '';
+
+      switch (careerId) {
+        case 'med':
+          body = '#F8FAFC'; inner = '#38BDF8'; tie = '#0284C7'; pants = '#334155';
+          faceExtra = px(9, 13, 1, 3, '#64748B') + px(14, 13, 1, 3, '#64748B') + px(10, 15, 4, 1, '#94A3B8');
+          propR = px(18, 12, 4, 6, '#92400E') + px(19, 13, 2, 4, '#FFFFFF') + px(19, 12, 2, 1, '#94A3B8');
+          break;
+        case 'ee':
+          body = '#1D4ED8'; inner = '#1E40AF'; pants = '#1E3A8A';
+          hat = px(6, 2, 12, 3, '#FACC15') + px(8, 1, 8, 2, '#EAB308') + px(5, 4, 14, 1, '#CA8A04');
+          propL = px(3, 15, 3, 1, '#EF4444') + px(2, 16, 2, 1, '#3B82F6');
+          propR = px(18, 12, 5, 5, '#15803D') + px(19, 13, 3, 3, '#FACC15') + px(20, 10, 1, 2, '#FDE047');
+          break;
+        case 'che':
+          body = '#F8FAFC'; inner = '#22C55E'; pants = '#334155';
+          faceExtra = px(8, 7, 3, 2, '#38BDF8') + px(13, 7, 3, 2, '#38BDF8') + px(11, 7, 2, 1, '#0284C7');
+          propR = px(19, 11, 2, 2, '#CBD5E1') + px(18, 13, 4, 4, '#4ADE80') + px(19, 14, 2, 2, '#22C55E') + px(20, 9, 1, 1, '#86EFAC');
+          break;
+        case 'cs':
+          body = '#2563EB'; inner = '#1D4ED8'; pants = '#1E293B';
+          hat = px(6, 5, 1, 4, '#334155') + px(17, 5, 1, 4, '#334155') + px(7, 3, 10, 1, '#475569');
+          faceExtra = px(8, 7, 3, 2, '#0F172A') + px(9, 8, 1, 1, '#E0F2FE') + px(13, 7, 3, 2, '#0F172A') + px(14, 8, 1, 1, '#E0F2FE');
+          propR = px(17, 13, 6, 4, '#94A3B8') + px(18, 14, 4, 2, '#38BDF8') + px(16, 17, 7, 1, '#64748B');
+          break;
+        case 'me':
+          body = '#EA580C'; inner = '#3B82F6'; pants = '#C2410C';
+          hat = px(6, 2, 12, 3, '#2563EB') + px(8, 1, 8, 2, '#3B82F6') + px(5, 4, 14, 1, '#1D4ED8');
+          propR = px(18, 12, 2, 6, '#94A3B8') + px(17, 11, 4, 2, '#CBD5E1') + px(17, 17, 4, 2, '#CBD5E1');
+          break;
+        case 'civil':
+          body = '#F97316'; inner = '#F8FAFC'; pants = '#1E293B';
+          hat = px(6, 2, 12, 3, '#FACC15') + px(8, 1, 8, 2, '#FDE047') + px(5, 4, 14, 1, '#CA8A04');
+          faceExtra = px(9, 13, 1, 4, '#E2E8F0') + px(14, 13, 1, 4, '#E2E8F0');
+          propR = px(18, 11, 4, 7, '#60A5FA') + px(19, 12, 2, 5, '#EFF6FF');
+          break;
+        case 'econ':
+          body = '#1E3A8A'; inner = '#FFFFFF'; tie = '#DC2626'; pants = '#1E293B';
+          propL = px(2, 16, 4, 3, '#92400E') + px(3, 15, 2, 1, '#78350F');
+          bgProp = px(17, 8, 6, 5, '#FFFFFF') + px(18, 11, 1, 1, '#10B981') + px(20, 10, 1, 2, '#10B981') + px(22, 9, 1, 3, '#EF4444');
+          break;
+        case 'fin':
+          body = '#334155'; inner = '#FFFFFF'; tie = '#EF4444'; pants = '#0F172A';
+          propL = px(2, 11, 4, 4, '#FACC15') + px(3, 12, 2, 2, '#F59E0B');
+          propR = px(18, 16, 4, 3, '#78350F');
+          break;
+        case 'law':
+          body = '#0F172A'; inner = '#FFFFFF'; tie = '#E2E8F0'; pants = '#020617';
+          propL = px(2, 11, 4, 2, '#92400E') + px(3, 13, 1, 4, '#78350F');
+          propR = px(18, 13, 4, 5, '#78350F') + px(19, 14, 2, 3, '#FDE68A');
+          break;
+        case 'phys':
+          hair = '#E2E8F0'; body = '#F8FAFC'; inner = '#64748B'; pants = '#334155';
+          hat = px(5, 4, 2, 4, '#E2E8F0') + px(17, 4, 2, 4, '#E2E8F0') + px(6, 2, 12, 2, '#CBD5E1');
+          bgProp = px(18, 7, 4, 4, '#38BDF8') + px(19, 8, 2, 2, '#FFFFFF') + px(19, 8, 1, 1, '#A855F7');
+          break;
+        case 'math':
+          body = '#A16207'; inner = '#FEF3C7'; pants = '#451A03';
+          propR = px(18, 11, 5, 6, '#92400E') + px(19, 12, 3, 1, '#EF4444') + px(19, 14, 3, 1, '#3B82F6') + px(19, 16, 3, 1, '#FACC15');
+          break;
+        case 'acc':
+          body = '#F8FAFC'; inner = '#FFFFFF'; tie = '#16A34A'; pants = '#334155';
+          hat = px(6, 3, 12, 2, '#16A34A') + px(7, 4, 10, 1, '#4ADE80');
+          faceExtra = px(8, 7, 3, 2, '#1E293B') + px(13, 7, 3, 2, '#1E293B');
+          propL = px(2, 13, 4, 5, '#475569') + px(3, 14, 2, 1, '#86EFAC');
+          propR = px(18, 13, 4, 5, '#E2E8F0') + px(19, 14, 2, 3, '#94A3B8');
+          break;
+        case 'nurse':
+          hair = '#78350F'; body = '#E0F2FE'; inner = '#FFFFFF'; pants = '#BAE6FD';
+          hat = px(8, 2, 8, 3, '#FFFFFF') + px(11, 2, 2, 3, '#EF4444') + px(10, 3, 4, 1, '#EF4444');
+          propL = px(2, 12, 2, 5, '#38BDF8') + px(1, 11, 1, 2, '#94A3B8');
+          propR = px(18, 15, 5, 4, '#FFFFFF') + px(20, 16, 1, 2, '#EF4444') + px(19, 17, 3, 1, '#EF4444');
+          break;
+        case 'mgmt':
+          body = '#334155'; inner = '#FFFFFF'; tie = '#1D4ED8'; pants = '#1E293B';
+          propL = px(2, 16, 4, 3, '#92400E');
+          propR = px(18, 13, 3, 4, '#FFFFFF') + px(18, 14, 3, 2, '#B45309') + px(18, 12, 3, 1, '#1E293B');
+          break;
+        case 'comm':
+          body = '#1E293B'; inner = '#38BDF8'; tie = '#E2E8F0'; pants = '#0F172A';
+          propL = px(3, 12, 2, 2, '#EF4444') + px(3, 14, 1, 3, '#475569');
+          propR = px(17, 12, 5, 4, '#334155') + px(22, 13, 1, 2, '#94A3B8') + px(18, 11, 2, 1, '#EF4444');
+          break;
+        case 'bio':
+          hair = '#78350F'; body = '#65A30D'; inner = '#D9F99D'; pants = '#3F6212';
+          propL = px(2, 11, 3, 3, '#38BDF8') + px(3, 14, 1, 3, '#475569');
+          propR = px(18, 13, 3, 2, '#22C55E') + px(19, 15, 2, 2, '#78350F');
+          break;
+        case 'psy':
+          hair = '#78350F'; body = '#FDE68A'; inner = '#FFFFFF'; pants = '#78350F';
+          hat = px(6, 5, 1, 7, '#78350F') + px(17, 5, 1, 7, '#78350F');
+          bgProp = px(18, 6, 4, 3, '#F472B6') + px(19, 5, 2, 1, '#F9A8D4');
+          propR = px(18, 14, 4, 4, '#B45309') + px(19, 15, 2, 2, '#FEF3C7');
+          break;
+        case 'trader':
+          body = '#D6D3D1'; inner = '#A8A29E'; pants = '#334155';
+          hat = px(6, 5, 1, 4, '#334155') + px(17, 5, 1, 4, '#334155') + px(7, 3, 10, 1, '#475569');
+          bgProp = px(1, 7, 5, 4, '#0F172A') + px(2, 9, 1, 1, '#22C55E') + px(4, 8, 1, 2, '#EF4444') +
+                   px(18, 7, 5, 4, '#0F172A') + px(19, 8, 1, 2, '#22C55E') + px(21, 9, 1, 1, '#22C55E');
+          propR = px(17, 14, 4, 3, '#475569') + px(18, 15, 2, 1, '#38BDF8');
+          break;
+        case 'contractor':
+          body = '#1D4ED8'; inner = '#60A5FA'; pants = '#1E3A8A';
+          hat = px(7, 2, 10, 3, '#2563EB') + px(6, 4, 12, 1, '#1E40AF') + px(16, 4, 2, 1, '#FACC15');
+          propL = px(2, 11, 2, 6, '#94A3B8') + px(1, 10, 4, 2, '#CBD5E1');
+          propR = px(19, 11, 2, 6, '#94A3B8') + px(19, 11, 4, 2, '#CBD5E1');
+          break;
+        case 'farmer':
+          body = '#EF4444'; inner = '#2563EB'; pants = '#1D4ED8';
+          hat = px(4, 3, 16, 2, '#F59E0B') + px(7, 1, 10, 2, '#FBBF24') + px(7, 3, 10, 1, '#B45309');
+          propL = px(1, 14, 5, 4, '#B45309') + px(2, 13, 1, 1, '#22C55E') + px(4, 13, 2, 1, '#EF4444');
+          propR = px(18, 14, 4, 2, '#78350F') + px(19, 12, 2, 2, '#22C55E');
+          break;
+        case 'vendor':
+          body = '#FFFFFF'; inner = '#B45309'; pants = '#334155';
+          hat = px(7, 4, 10, 2, '#FFFFFF') + px(16, 4, 2, 1, '#E2E8F0');
+          propL = px(1, 10, 5, 6, '#F59E0B') + px(2, 11, 3, 4, '#FBBF24');
+          propR = px(18, 12, 2, 5, '#94A3B8') + px(20, 12, 1, 5, '#CBD5E1');
+          break;
+        case 'singer':
+          hair = '#78350F'; body = '#4D7C0F'; inner = '#E2E8F0'; pants = '#1E3A8A';
+          hat = px(7, 2, 10, 3, '#3F6212') + px(8, 1, 8, 1, '#65A30D');
+          propL = px(4, 14, 7, 4, '#D97706') + px(11, 15, 5, 1, '#78350F') + px(6, 15, 2, 2, '#451A03');
+          propR = px(18, 11, 2, 2, '#94A3B8') + px(19, 13, 1, 8, '#334155');
+          bgProp = px(19, 6, 1, 3, '#F43F5E') + px(18, 8, 1, 1, '#F43F5E') + px(21, 5, 1, 3, '#F59E0B');
+          break;
+        case 'dancer':
+          body = '#334155'; inner = '#F8FAFC'; pants = '#0F172A';
+          hat = px(7, 2, 10, 3, '#1E293B') + px(16, 4, 3, 1, '#475569');
+          propR = px(17, 16, 6, 5, '#64748B') + px(18, 17, 2, 2, '#0F172A') + px(21, 17, 1, 2, '#0F172A') + px(19, 15, 2, 1, '#94A3B8');
+          bgProp = px(20, 11, 1, 3, '#38BDF8') + px(19, 13, 1, 1, '#38BDF8');
+          break;
+        default:
+          break;
+      }
+
+      if (isStudent) {
+        if (isMaster) {
+          hat = px(5, 2, 14, 2, '#0F172A') + px(8, 1, 8, 1, '#1E293B') + px(18, 3, 1, 4, '#FACC15');
+        } else {
+          hat = px(7, 2, 10, 2, '#1E293B') + px(17, 3, 1, 2, '#F97316');
+        }
+      }
+
+      const eyes = animState === 'shock'
+        ? px(9, 8, 2, 2, OL) + px(13, 8, 2, 2, OL)
+        : (isTired
+          ? px(9, 8, 2, 1, OL) + px(13, 8, 2, 1, OL) + px(9, 9, 2, 1, '#94A3B8') + px(13, 9, 2, 1, '#94A3B8')
+          : px(9, 8, 1, 2, OL) + px(14, 8, 1, 2, OL));
+      const tiredFx = isTired ? px(16, 6, 1, 2, '#38BDF8') : '';
+      const mouth = animState === 'jump'
+        ? px(11, 10, 2, 2, '#DC2626')
+        : (animState === 'shock' ? px(11, 10, 2, 1, OL) : px(11, 10, 2, 1, '#92400E'));
+
+      const svgTag = stageMode
+        ? `<svg x="332" y="38" width="136" height="136" viewBox="0 0 24 24" shape-rendering="crispEdges">`
+        : `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" class="w-full h-full">`;
+
+      return `${svgTag}
+        ${bgProp}
+        ${px(7, 4, 10, 8, OL)}${px(8, 5, 8, 6, SKIN)}
+        ${px(7, 4, 10, 3, hair)}${px(7, 5, 1, 3, hair)}${px(16, 5, 1, 3, hair)}
+        ${eyes}${px(8, 10, 1, 1, CHEEK)}${px(15, 10, 1, 1, CHEEK)}${mouth}
+        ${hat}${tiredFx}
+        ${px(7, 12, 10, 6, OL)}${px(8, 13, 8, 4, body)}
+        ${px(10, 13, 4, 4, inner)}${tie ? px(11, 13, 2, 3, tie) : ''}
+        ${px(6, 13, 2, 4, body)}${px(16, 13, 2, 4, body)}
+        ${px(6, 16, 2, 1, SKIN)}${px(16, 16, 2, 1, SKIN)}
+        ${faceExtra}
+        ${px(8, 18, 3, 3, pants)}${px(13, 18, 3, 3, pants)}
+        ${px(8, 21, 3, 1, shoes)}${px(13, 21, 3, 1, shoes)}
+        ${propL}${propR}
+      </svg>`;
+    }
+
+    const AVATAR_OS = {
+      student: ['期中考跟專題一起來，咖啡當水喝中...', '多讀兩年真的比較賺嗎？先拼 GPA 再說！', '教授說這篇 paper 下週要報完...'],
+      medicine: ['值班 28 小時，聽診器已經是我身體的一部分。', '病人平安出院就是最棒的成就感！', '國考跟專科證照才是真護城河！'],
+      law: ['這條法條的實務見解我倒背如流。', '司律上榜只是起點，打贏訴訟才是真本事！', '證據鏈整理完畢，明天開庭必勝！'],
+      tech: ['機台旁邊的綠色乖乖千萬不能過期！', 'Deploy 成功！今晚終於不用 on-call 了！', 'AI 工具開下去，產出效率直接翻倍！'],
+      sci: ['這組實驗數據的 p-value 終於顯著了！', '模型收斂的那一刻，一切熬夜都值得。'],
+      ind: ['圖紙核對三次，工安零事故第一優先！', '這套製程良率再拉高 2%，年終就穩了！'],
+      fin: ['複利是世界第八大奇蹟，早點開始超關鍵！', '這份財報裡藏著魔鬼細節，我抓到了！'],
+      med: ['臨床照護壓力雖大，但專業無可取代。', '精準記錄每一筆檢驗與護理數據！'],
+      hum: ['流量密碼與人心洞察，全靠溝通說服力！', '好的故事能創造驚人的商業價值！'],
+      trader: ['停損設好、部位控好，絕不跟市場賭氣！', '這根大紅 K 突破了！複利起飛！', '全職交易考驗的不是技術，是人性與抗壓！'],
+      contractor: ['師傅的真功夫，AI 才取代不了我們！', '工班調度順暢，這案場完工現領現金！'],
+      farm: ['溫室數據監控中，這批精品水果甜度破表！', '老天賞飯吃，更要靠智慧農業拚高毛利！'],
+      vendor: ['現炸酥脆雞排起鍋囉！排隊人龍排到巷口！', '現金收付入帳聲真好聽～'],
+      singer: ['這段副歌旋律超洗腦，今晚錄音室通宵！', '小巨蛋全場大合唱的雞皮疙瘩，太爽了！'],
+      dancer: ['這組八拍再練一百次！準備炸翻舞台！', '音樂一下身體就自動進入狀態，世界賽拚了！'],
+      lowhp: ['眼前有點發黑...我需要睡眠...', '黑眼圈已經掉到下巴了，這波賺完一定要休假！'],
+      rich: ['看著資產曲線，複利的威力真的太恐怖了！', '財務自由的感覺真香～']
+    };
+
+    function getSceneInfo(isEnd = false) {
+      if (isEnd) {
+        if (G.nw >= 1800) return { type: 'retire_rich', label: '🏝️ 陽光海景私人別墅' };
+        if (G.nw >= 500)  return { type: 'retire_mid',  label: '🌳 悠閒綠蔭退休生活' };
+        return { type: 'retire_poor', label: '📄 精打細算簡樸小屋' };
+      }
+      if (G.faction === 'academic' && (G.stageIdx === 0 || (G.degree === 'master' && !G.career.noMasterPrem && G.stageIdx === 1))) {
+        return { type: 'student', label: G.stageIdx === 0 ? '🏫 大學校園 / 圖書館' : '🔬 研究所實驗室' };
+      }
+      const map = {
+        medicine: '🩺 醫學中心開刀房 / 診間',
+        law: '⚖️ 莊嚴法庭 / 頂級律所',
+        tech: '💻 科技戰情室 / 機房',
+        sci: '🔬 量子與 AI 演算法實驗室',
+        ind: '🏗️ 精密廠房與工程現場',
+        fin: '🏙️ 信義華爾街金融總部',
+        med: '🏥 臨床病房與生技實驗室',
+        hum: '🎬 媒體攝影棚 / 心理空間',
+        trader: '📈 四螢幕高頻交易戰情室',
+        contractor: '🔨 裝潢統包與重工現場',
+        farm: '🌾 陽光智慧農業溫室',
+        vendor: '🏮 台灣熱鬧夜市雞排攤',
+        singer: '🎤 萬人巡演霓虹主舞台',
+        dancer: '🕺 街舞鏡牆與雷射競技場'
+      };
+      return { type: G.career.bgType, label: map[G.career.bgType] || '💼 職場舞台' };
+    }
+
+    function buildStageSVG(animState = 'idle', isEnd = false) {
+      const scene = getSceneInfo(isEnd);
+      const isStudent = scene.type === 'student';
+      const hp = G.hp;
+      const nw = G.nw;
+      const ageStage = isEnd ? 6 : G.stageIdx;
+      const isTired = hp < 45;
+      const isSuperRich = nw >= 1800;
+
+      let bgSVG = '';
+      if (scene.type === 'student') {
+        bgSVG = `<rect width="800" height="200" fill="#FEF3C7"/>
+          <rect x="0" y="150" width="800" height="50" fill="#D97706" opacity="0.22"/>
+          <rect x="80" y="24" width="260" height="96" rx="6" fill="#14532D" stroke="#92400E" stroke-width="6"/>
+          <text x="102" y="58" fill="#DCFCE7" font-size="14" font-weight="bold">E=mc² · GPA 4.0</text>
+          <text x="102" y="84" fill="#BBF7D0" font-size="13">${G.career.name} 核心必修</text>
+          <rect x="520" y="28" width="220" height="118" rx="6" fill="#B45309" opacity="0.25"/>
+          <rect x="536" y="42" width="188" height="18" fill="#FB923C" rx="3"/>
+          <rect x="536" y="72" width="188" height="18" fill="#38BDF8" rx="3"/>
+          <rect x="536" y="102" width="188" height="18" fill="#4ADE80" rx="3"/>`;
+      } else if (scene.type === 'medicine') {
+        bgSVG = `<rect width="800" height="200" fill="#ECFEFF"/>
+          <rect x="0" y="152" width="800" height="48" fill="#CFFAFE"/>
+          <rect x="70" y="28" width="220" height="96" rx="10" fill="#0F172A" stroke="#06B6D4" stroke-width="3"/>
+          <polyline points="86,78 118,78 130,52 142,102 156,78 205,78 218,56 230,98 242,78 272,78" fill="none" stroke="#22C55E" stroke-width="3"/>
+          <text x="88" y="48" fill="#67E8F9" font-size="11" font-weight="bold">HR 78 BPM · SpO2 99%</text>
+          <circle cx="630" cy="68" r="34" fill="#FFFFFF" stroke="#0891B2" stroke-width="3"/>
+          <rect x="622" y="48" width="16" height="40" fill="#EF4444" rx="2"/>
+          <rect x="610" y="60" width="40" height="16" fill="#EF4444" rx="2"/>`;
+      } else if (scene.type === 'law') {
+        bgSVG = `<rect width="800" height="200" fill="#451A03"/>
+          <rect x="0" y="152" width="800" height="48" fill="#290F02"/>
+          <rect x="60" y="22" width="200" height="122" fill="#78350F" stroke="#B45309" stroke-width="4" rx="6"/>
+          <rect x="78" y="38" width="164" height="16" fill="#D97706" rx="2"/>
+          <rect x="78" y="66" width="164" height="16" fill="#92400E" rx="2"/>
+          <rect x="78" y="94" width="164" height="16" fill="#B45309" rx="2"/>
+          <line x1="620" y1="36" x2="620" y2="112" stroke="#FACC15" stroke-width="5"/>
+          <line x1="570" y1="54" x2="670" y2="54" stroke="#FACC15" stroke-width="4"/>
+          <circle cx="570" cy="76" r="14" fill="none" stroke="#FDE047" stroke-width="3"/>
+          <circle cx="670" cy="76" r="14" fill="none" stroke="#FDE047" stroke-width="3"/>`;
+      } else if (scene.type === 'tech' || scene.type === 'sci') {
+        bgSVG = `<rect width="800" height="200" fill="#0F172A"/>
+          <rect x="0" y="154" width="800" height="46" fill="#1E293B"/>
+          <rect x="50" y="24" width="110" height="124" rx="6" fill="#1E293B" stroke="#334155" stroke-width="3"/>
+          <circle cx="72" cy="46" r="4" fill="#22C55E" class="anim-led"/>
+          <circle cx="90" cy="46" r="4" fill="#38BDF8" class="anim-led"/>
+          <rect x="66" y="62" width="76" height="8" rx="2" fill="#334155"/>
+          <rect x="66" y="80" width="76" height="8" rx="2" fill="#334155"/>
+          <rect x="190" y="32" width="150" height="72" rx="6" fill="#020617" stroke="#38BDF8" stroke-width="2"/>
+          <text x="204" y="62" fill="#38BDF8" font-size="11" font-weight="bold">${scene.type === 'sci' ? '∫ Ψ(x,t) · AI MODEL' : 'DEPLOY OK · 99.99%'}</text>
+          <rect x="590" y="86" width="52" height="62" rx="6" fill="#16A34A" stroke="#86EFAC" stroke-width="2"/>
+          <text x="602" y="122" fill="#FFFFFF" font-size="14" font-weight="bold">乖乖</text>`;
+      } else if (scene.type === 'ind' || scene.type === 'contractor') {
+        bgSVG = `<rect width="800" height="200" fill="#FEF9C3"/>
+          <rect x="0" y="152" width="800" height="48" fill="#78716C"/>
+          <rect x="0" y="144" width="800" height="10" fill="#FACC15"/>
+          <rect x="68" y="36" width="140" height="108" fill="#CBD5E1" stroke="#64748B" stroke-width="3"/>
+          <rect x="90" y="54" width="38" height="32" fill="#38BDF8" opacity="0.6"/>
+          <rect x="148" y="54" width="38" height="32" fill="#38BDF8" opacity="0.6"/>
+          <line x1="600" y1="22" x2="600" y2="144" stroke="#EA580C" stroke-width="10"/>
+          <line x1="540" y1="36" x2="720" y2="36" stroke="#EA580C" stroke-width="8"/>`;
+      } else if (scene.type === 'fin' || scene.type === 'trader') {
+        bgSVG = `<rect width="800" height="200" fill="#0F172A"/>
+          <rect x="0" y="154" width="800" height="46" fill="#1E293B"/>
+          <rect x="48" y="30" width="220" height="102" rx="8" fill="#020617" stroke="#F59E0B" stroke-width="2.5"/>
+          <polyline points="64,110 96,92 126,100 162,64 198,74 246,44" fill="none" stroke="#22C55E" stroke-width="3.5"/>
+          <rect x="540" y="30" width="210" height="102" rx="8" fill="#020617" stroke="#38BDF8" stroke-width="2.5"/>
+          <rect x="564" y="84" width="16" height="32" fill="#22C55E"/>
+          <rect x="594" y="66" width="16" height="50" fill="#22C55E"/>
+          <rect x="624" y="76" width="16" height="40" fill="#EF4444"/>
+          <rect x="654" y="52" width="16" height="64" fill="#22C55E"/>
+          <rect x="684" y="42" width="16" height="74" fill="#FACC15"/>`;
+      } else if (scene.type === 'med') {
+        bgSVG = `<rect width="800" height="200" fill="#F0FDF4"/>
+          <rect x="0" y="152" width="800" height="48" fill="#DCFCE7"/>
+          <rect x="70" y="34" width="170" height="104" rx="10" fill="#FFFFFF" stroke="#10B981" stroke-width="3"/>
+          <rect x="145" y="54" width="20" height="60" fill="#10B981" rx="3"/>
+          <rect x="125" y="74" width="60" height="20" fill="#10B981" rx="3"/>
+          <circle cx="640" cy="86" r="36" fill="#BBF7D0" stroke="#059669" stroke-width="3"/>`;
+      } else if (scene.type === 'hum') {
+        bgSVG = `<rect width="800" height="200" fill="#FAF5FF"/>
+          <rect x="0" y="152" width="800" height="48" fill="#E9D5FF"/>
+          <rect x="68" y="36" width="160" height="48" rx="8" fill="#1E1B4B"/>
+          <text x="92" y="66" fill="#F43F5E" font-size="18" font-weight="bold">● ON AIR</text>
+          <circle cx="650" cy="74" r="38" fill="#DDD6FE" stroke="#8B5CF6" stroke-width="3"/>`;
+      } else if (scene.type === 'farm') {
+        bgSVG = `<rect width="800" height="200" fill="url(#skyGrad)"/>
+          <circle cx="680" cy="48" r="24" fill="#FACC15"/>
+          <rect x="0" y="138" width="800" height="62" fill="#65A30D"/>
+          <rect x="0" y="158" width="800" height="42" fill="#4D7C0F"/>
+          <g class="anim-cloud"><ellipse cx="160" cy="46" rx="44" ry="16" fill="#FFFFFF" opacity="0.9"/></g>
+          <rect x="70" y="72" width="160" height="74" rx="12" fill="rgba(255,255,255,0.65)" stroke="#0284C7" stroke-width="3"/>`;
+      } else if (scene.type === 'vendor') {
+        bgSVG = `<rect width="800" height="200" fill="#1E1B4B"/>
+          <rect x="0" y="152" width="800" height="48" fill="#312E81"/>
+          <rect x="52" y="24" width="210" height="66" rx="10" fill="#DC2626" stroke="#FACC15" stroke-width="4"/>
+          <text x="72" y="54" fill="#FEF08A" font-size="18" font-weight="bold">神級脆皮雞排</text>
+          <text x="72" y="76" fill="#FFFFFF" font-size="12">現金收付 · 排隊名店</text>
+          <circle cx="620" cy="46" r="16" fill="#EF4444" stroke="#FDE047" stroke-width="2"/>
+          <circle cx="680" cy="46" r="16" fill="#EF4444" stroke="#FDE047" stroke-width="2"/>
+          <circle cx="590" cy="116" r="10" fill="rgba(255,255,255,0.35)" class="anim-steam"/>
+          <circle cx="620" cy="108" r="14" fill="rgba(255,255,255,0.3)" class="anim-steam"/>`;
+      } else if (scene.type === 'singer') {
+        bgSVG = `<rect width="800" height="200" fill="#1E1B4B"/>
+          <polygon points="160,0 320,200 40,200" fill="#EC4899" opacity="0.22"/>
+          <polygon points="640,0 760,200 480,200" fill="#38BDF8" opacity="0.22"/>
+          <text x="58" y="52" fill="#FDE047" font-size="16" font-weight="bold">★ LIVE WORLD TOUR ★</text>
+          <rect x="70" y="100" width="16" height="50" fill="#F43F5E" class="anim-eq"/>
+          <rect x="96" y="84" width="16" height="66" fill="#F59E0B" class="anim-eq"/>
+          <rect x="122" y="94" width="16" height="56" fill="#38BDF8" class="anim-eq"/>
+          <rect x="650" y="88" width="16" height="62" fill="#A855F7" class="anim-eq"/>
+          <rect x="676" y="102" width="16" height="48" fill="#EC4899" class="anim-eq"/>
+          <rect x="0" y="154" width="800" height="46" fill="#0F172A"/>`;
+      } else if (scene.type === 'dancer') {
+        bgSVG = `<rect width="800" height="200" fill="#09090B"/>
+          <line x1="0" y1="30" x2="800" y2="150" stroke="#22D3EE" stroke-width="2.5" opacity="0.6"/>
+          <line x1="800" y1="30" x2="0" y2="150" stroke="#F43F5E" stroke-width="2.5" opacity="0.6"/>
+          <rect x="60" y="34" width="170" height="114" fill="rgba(255,255,255,0.12)" stroke="#38BDF8" stroke-width="2"/>
+          <rect x="570" y="34" width="170" height="114" fill="rgba(255,255,255,0.12)" stroke="#F43F5E" stroke-width="2"/>
+          <rect x="0" y="152" width="800" height="48" fill="#18181B"/>`;
+      } else if (scene.type === 'retire_rich') {
+        bgSVG = `<rect width="800" height="200" fill="url(#skyGrad)"/>
+          <circle cx="670" cy="46" r="26" fill="#FDE047"/>
+          <rect x="0" y="128" width="800" height="32" fill="#0284C7"/>
+          <rect x="0" y="156" width="800" height="44" fill="#FDE68A"/>
+          <rect x="70" y="66" width="180" height="84" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>`;
+      } else if (scene.type === 'retire_mid') {
+        bgSVG = `<rect width="800" height="200" fill="url(#skyGrad)"/>
+          <rect x="0" y="144" width="800" height="56" fill="#4ADE80"/>
+          <circle cx="140" cy="96" r="38" fill="#15803D"/>
+          <rect x="132" y="126" width="16" height="30" fill="#78350F"/>
+          <circle cx="660" cy="96" r="38" fill="#16A34A"/>
+          <rect x="652" y="126" width="16" height="30" fill="#78350F"/>`;
+      } else {
+        bgSVG = `<rect width="800" height="200" fill="#E2E8F0"/>
+          <rect x="0" y="152" width="800" height="48" fill="#94A3B8"/>
+          <rect x="80" y="42" width="120" height="90" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <text x="108" y="92" fill="#EF4444" font-size="16" font-weight="bold">BILLS</text>`;
+      }
+
+      const animClass = animState === 'jump' ? 'anim-jump' : (animState === 'shock' ? 'anim-shock' : 'anim-bob');
+      const auraSVG = isSuperRich ? `<circle cx="400" cy="110" r="66" fill="none" stroke="#FACC15" stroke-width="3" stroke-dasharray="8 6" opacity="0.75"/>` : '';
+      const tiredAura = isTired ? `<circle cx="448" cy="64" r="5" fill="#38BDF8" class="anim-sweat"/>` : '';
+
+      const pixelCharInner = buildPixelCharSVG(G.career.id, {
+        isTired,
+        ageStage,
+        isStudent,
+        isMaster: G.degree === 'master' && !G.career.noMasterPrem && G.stageIdx === 1,
+        animState,
+        stageMode: true
+      });
+
+      return `<svg viewBox="0 0 800 200" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7DD3FC"/><stop offset="100%" stop-color="#E0F2FE"/>
+          </linearGradient>
+        </defs>
+        ${bgSVG}
+        <g class="${animClass}" style="transform-origin:400px 156px">
+          ${auraSVG}${tiredAura}
+          <ellipse cx="400" cy="172" rx="34" ry="7" fill="rgba(0,0,0,0.28)"/>
+          ${pixelCharInner}
+        </g>
+      </svg>`;
+    }
+
+    function renderStage(animState = 'idle', customOS = null, isEnd = false) {
+      if (!G) return;
+      const scene = getSceneInfo(isEnd);
+      const container = document.getElementById('svg-stage-container');
+      const tag = document.getElementById('stage-scene-tag');
+      const bubble = document.getElementById('os-bubble');
+      if (container) container.innerHTML = buildStageSVG(animState, isEnd);
+      if (tag) tag.textContent = scene.label;
+      if (bubble && customOS) {
+        bubble.textContent = `💬 ${customOS}`;
+      } else if (bubble && !customOS) {
+        let pool = AVATAR_OS[scene.type] || AVATAR_OS.tech;
+        if (G.hp < 40) pool = AVATAR_OS.lowhp;
+        else if (G.nw >= 1800) pool = AVATAR_OS.rich;
+        bubble.textContent = `💬 ${pool[Math.floor(Math.random() * pool.length)]}`;
+      }
+    }
+
+    function pokeAvatar() {
+      if (!G) return;
+      SFX.click();
+      const scene = getSceneInfo(false);
+      let pool = AVATAR_OS[scene.type] || AVATAR_OS.tech;
+      if (G.hp < 40) pool = AVATAR_OS.lowhp;
+      else if (G.nw >= 1800) pool = AVATAR_OS.rich;
+      const line = pool[Math.floor(Math.random() * pool.length)];
+      renderStage('jump', line, false);
+      spawnStageFX('✨ 加油！', '#F59E0B');
+    }
+
+    function spawnStageFX(text, color = '#10B981') {
+      const layer = document.getElementById('stage-fx-layer');
+      if (!layer) return;
+      const el = document.createElement('div');
+      el.className = 'fx-float absolute left-1/2 top-1/2 px-3 py-1 rounded-full text-xs sm:text-sm font-black text-white shadow-lg';
+      el.style.backgroundColor = color;
+      el.textContent = text;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1550);
+    }
+
+    // =========================================================================
+    // 4. 科系專屬與跨時期事件庫（每題必含至少 1 個 100% 最穩定保底選項）
+    // =========================================================================
+    const EVENTS = [
+      // --- 醫學系專屬 ---
+      {
+        id: 'med_exam', cats: ['medicine'], minS: 0, maxS: 2, tag: '🩺 醫學系專屬',
+        title: '醫師國家考試與實習地獄',
+        desc: '國考逼近，醫院實習又動輒連續值班 28 小時，體力與記憶力都逼近極限！',
+        choices: [
+          { label: '衝刺刷題拼前段名次，爭取熱門科別', skill: 'TECH', diff: 46, win: { TECH: 10, RESIL: 6, nw: 20, mult: 0.12, flag: 'med_top', txt: '高分通過國考並拿下熱門專科門票！' }, fail: { hp: -12, RESIL: 4, txt: '考過了但體力透支，選科排在後段。' } },
+          { label: '照表操課穩紮穩打通過國考', safe: true, win: { TECH: 5, DISC: 4, hp: -2, txt: '順利取得醫師執照，穩健展開臨床生涯！' } }
+        ]
+      },
+      {
+        id: 'med_clinic', cats: ['medicine'], minS: 3, maxS: 6, tag: '🩺 醫學系專屬',
+        title: '自費開業診所 vs. 留在醫學中心',
+        desc: '你累積了口碑與臨床經驗，學長邀你合資在黃金商圈開設高毛利專科診所。',
+        choices: [
+          { label: '大膽籌資開業，主打高端自費醫療', skill: 'FIN', diff: 60, win: { nw: 280, COMM: 6, mult: 0.18, txt: '診所門庭若市，自費療程讓你資產翻倍！' }, fail: { nw: -95, hp: -8, txt: '初期租金與人事吃緊，先繳了一筆創業學費。' } },
+          { label: '留在醫學中心穩步升主治與主任', safe: true, win: { nw: 70, DISC: 5, TECH: 5, txt: '穩居醫學中心主治醫師，名望與收入雙穩！' } }
+        ]
+      },
+      {
+        id: 'med_paper', cats: ['medicine'], minS: 2, maxS: 5, tag: '🩺 醫學系專屬',
+        title: '國際頂刊 NEJM 臨床研究投稿',
+        desc: '你手邊有一份罕見病例數據，若用流利英文寫成論文登上頂刊，學術與業界身價將暴漲。',
+        choices: [
+          { label: '熬夜以全英文撰寫並挑戰頂刊', skill: 'ENG', diff: 58, win: { ENG: 8, TECH: 8, nw: 110, mult: 0.14, hp: -8, txt: '論文獲國際頂刊刊登，各大醫院爭相挖角！' }, fail: { hp: -10, TECH: 3, txt: '審稿被退修，雖累但累積了研究底氣。' } },
+          { label: '投稿國內醫學會期刊，兼顧看診作息', safe: true, win: { TECH: 4, hp: 3, nw: 25, txt: '順利發表並維持良好生活步調。' } }
+        ]
+      },
+
+      // --- 法律系專屬 ---
+      {
+        id: 'law_bar', cats: ['law'], minS: 0, maxS: 2, tag: '⚖️ 法律系專屬',
+        title: '司法官與律師國家考試大決戰',
+        desc: '錄取率極低的司律國考登場，這是決定法律人職涯天花板的分水嶺！',
+        choices: [
+          { label: '閉關全力衝刺，挑戰司律雙榜', skill: 'DISC', diff: 48, win: { TECH: 10, DISC: 8, nw: 30, mult: 0.16, flag: 'law_bar', txt: '金榜題名！一畢業就進頂級商務大所！' }, fail: { hp: -10, nw: -15, txt: '差兩分落榜，多花一年邊當法助邊重考。' } },
+          { label: '先考企業法務證照並穩健準備律師二試', safe: true, win: { TECH: 5, COMM: 5, nw: 15, txt: '循序漸進考取執照，穩扎穩打進場！' } }
+        ]
+      },
+      {
+        id: 'law_patent', cats: ['law'], minS: 2, maxS: 5, tag: '⚖️ 法律系專屬',
+        title: '跨國半導體專利訴訟大案',
+        desc: '科技巨頭委託你處理億美元級跨境專利侵權官司，全案需英文攻防與精準談判。',
+        choices: [
+          { label: '接下主辯律師重任，正面迎戰外商律師團', skill: 'ENG', diff: 62, win: { nw: 220, COMM: 8, ENG: 6, mult: 0.16, txt: '漂亮促成有利和解，高額顧問費直接入袋！' }, fail: { nw: -40, hp: -10, txt: '高強度跨時區開庭吃不消，案子勉強收尾。' } },
+          { label: '擔任協辦律師穩收固定時薪', safe: true, win: { nw: 60, DISC: 4, ENG: 4, txt: '零風險累積跨國大案實戰履歷！' } }
+        ]
+      },
+      {
+        id: 'law_partner', cats: ['law'], minS: 4, maxS: 6, tag: '⚖️ 法律系專屬',
+        title: '晉升合夥人或獨立開設律所',
+        desc: '你在業界建立起口碑，面臨要拿出資金入股成為合夥人，還是維持受僱資深律師。',
+        choices: [
+          { label: '籌資入股晉升股權合夥人', skill: 'COMM', diff: 68, win: { nw: 300, mult: 0.20, COMM: 6, txt: '大客戶源源不絕，分紅直接突破薪資天花板！' }, fail: { nw: -80, RESIL: 4, txt: '景氣反轉案源不如預期，合夥分紅縮水。' } },
+          { label: '留任資深顧問律師，領取高底薪', safe: true, win: { nw: 95, hp: 4, txt: '穩領優渥底薪，免扛營運虧損風險。' } }
+        ]
+      },
+
+      // --- 電資工程專屬 (CS / EE) ---
+      {
+        id: 'tech_rsu', cats: ['cs_ee'], minS: 1, maxS: 4, tag: '💻 電資專屬',
+        title: '外商 AI 晶片巨頭挖角（高壓＋股票 RSU）',
+        desc: '跨國科技巨頭開出高額 RSU 限制型股票，但面試全程白板演算法＋英文系統設計！',
+        choices: [
+          { label: '刷爆 LeetCode 挑戰全英文面試', skill: 'ENG', diff: 56, win: { nw: 180, TECH: 8, ENG: 6, mult: 0.16, flag: 'tech_rsu', txt: '成功錄取！四年股票歸屬後身價翻倍！' }, fail: { hp: -8, TECH: 4, txt: '卡在英文系統設計最後一關，但實力大增。' } },
+          { label: '留在原本穩定大廠領年終分紅', safe: true, win: { nw: 55, DISC: 5, hp: 4, txt: '安穩收下分紅，生活與健康平衡！' } }
+        ]
+      },
+      {
+        id: 'tech_kuai', cats: ['cs_ee'], minS: 2, maxS: 5, tag: '💻 電資專屬',
+        title: '深夜產線大當機與「綠色乖乖」危機',
+        desc: '凌晨三點核心伺服器與晶圓產線同時報警，每停機一小時公司損失數十萬美元！',
+        choices: [
+          { label: '扛起救火指揮官，通宵定位 Root Cause', skill: 'RESIL', diff: 58, win: { nw: 95, TECH: 7, DISC: 6, mult: 0.10, hp: -9, txt: '奇蹟修復！老闆當場破格加薪發即獎！' }, fail: { hp: -14, nw: -15, txt: '壓力爆表熬夜三天，身體拉警報。' } },
+          { label: '依 SOP 回滾舊版本並請團隊分班接力', safe: true, win: { DISC: 5, COMM: 4, nw: 25, txt: '依標準流程止血，穩健無過失！' } }
+        ]
+      },
+      {
+        id: 'tech_ai_wave', cats: ['cs_ee'], minS: 3, maxS: 6, tag: '💻 電資專屬',
+        title: '生成式 AI 浪潮：轉型架構師或創業',
+        desc: 'AI 寫程式速度超越初階工程師，你決定如何應對這場技術典範轉移？',
+        choices: [
+          { label: '主導公司導入 AI 基礎建設並申請專利', skill: 'TECH', diff: 66, win: { nw: 210, TECH: 9, mult: 0.15, txt: '成為公司不可替代的 AI 首席架構師！' }, fail: { nw: -30, hp: -6, txt: '專案預算被砍，重新調整技術路線。' } },
+          { label: '穩健學習 AI 協作工具提升日常產出', safe: true, win: { TECH: 5, DISC: 4, nw: 50, txt: '效率大增又準時下班，穩居資深核心！' } }
+        ]
+      },
+
+      // --- 傳統工科專屬 (化工 / 機械 / 土木) ---
+      {
+        id: 'ind_license', cats: ['ind_eng'], minS: 1, maxS: 3, tag: '🏗️ 工科專屬',
+        title: '國家技師執照（化工/機械/土木技師）',
+        desc: '業界傳說拿到技師牌就能合法簽證，年薪與外快瞬間拉開差距！',
+        choices: [
+          { label: '下班爆肝苦讀，一次考取國家技師牌', skill: 'TECH', diff: 54, win: { TECH: 10, nw: 90, mult: 0.14, flag: 'ind_lic', hp: -7, txt: '順利考取技師證照，業界身價暴漲！' }, fail: { hp: -9, TECH: 4, txt: '差一點過關，明年再接再厲。' } },
+          { label: '累積現場實務經驗，不硬拚考試', safe: true, win: { DISC: 6, nw: 35, txt: '在專案現場表現穩定，獲得主管賞識。' } }
+        ]
+      },
+      {
+        id: 'ind_overseas', cats: ['ind_eng'], minS: 2, maxS: 5, tag: '🏗️ 工科專屬',
+        title: '海外建廠外派津貼翻倍邀約',
+        desc: '公司赴美日歐設廠急缺資深工程師，外派津貼加碼 60%，但需面對跨文化溝通與高壓工期。',
+        choices: [
+          { label: '接下海外建廠任務，賺取高昂外派津貼', skill: 'ENG', diff: 56, win: { nw: 185, ENG: 8, COMM: 6, mult: 0.12, hp: -7, txt: '完美如期完工，回來直接買房頭期款入手！' }, fail: { hp: -12, nw: 30, txt: '水土不服加上工期延誤，過程相當煎熬。' } },
+          { label: '留守台灣總部支援遠端技術指導', safe: true, win: { nw: 55, hp: 5, DISC: 4, txt: '照顧家庭又穩領本薪，歲月靜好。' } }
+        ]
+      },
+
+      // --- 商管財金會計專屬 (經濟 / 財金 / 會計 / 企管) ---
+      {
+        id: 'fin_cert', cats: ['biz_fin'], minS: 0, maxS: 3, tag: '💼 商管財金專屬',
+        title: 'CFA / CPA 黃金證照衝刺戰',
+        desc: '四大事務所與頂級投行幾乎把 CPA / CFA 當成高階門票，要花大量時間準備全英文考題。',
+        choices: [
+          { label: '咬牙備考，挑戰一次通關黃金證照', skill: 'FIN', diff: 52, win: { FIN: 10, ENG: 6, nw: 70, mult: 0.14, flag: 'fin_cert', hp: -7, txt: '證照到手！獵頭信件塞爆你的信箱！' }, fail: { hp: -8, FIN: 4, txt: '差幾題沒過，但財商基礎扎實許多。' } },
+          { label: '先專注實務業績與客戶經營', safe: true, win: { COMM: 6, nw: 35, txt: '業績穩健達標，主管給予高度評價！' } }
+        ]
+      },
+      {
+        id: 'fin_deal', cats: ['biz_fin'], minS: 3, maxS: 6, tag: '💼 商管財金專屬',
+        title: '跨國併購案 (M&A) 與高額獎金分潤',
+        desc: '一筆十億美元級的企業併購案落在你手上，成案獎金驚人，但連續兩週每天只睡四小時。',
+        choices: [
+          { label: '主導估值談判，全力促成世紀併購', skill: 'COMM', diff: 64, win: { nw: 240, COMM: 8, FIN: 6, mult: 0.16, hp: -10, txt: '案子風光登報！巨額成案獎金入帳！' }, fail: { hp: -12, nw: -20, txt: '對方董事會最後一刻破局，白忙一場。' } },
+          { label: '負責合規盡職調查，穩收專案津貼', safe: true, win: { nw: 65, DISC: 5, txt: '滴水不漏完成查核，口碑穩健累積。' } }
+        ]
+      },
+
+      // --- 數理科學專屬 (物理 / 數學統計) ---
+      {
+        id: 'sci_quant', cats: ['sci_math'], minS: 2, maxS: 5, tag: '🔬 數理專屬',
+        title: '華爾街量化對沖基金 (Quant) 跨界挖角',
+        desc: '頂尖避險基金看中你的隨機微積分與統計建模能力，開出比學術界高三倍的年薪！',
+        choices: [
+          { label: '跨界轉戰量化交易模型研發', skill: 'TECH', diff: 62, win: { nw: 250, FIN: 10, mult: 0.20, hp: -8, txt: '你的演算法年化報酬驚人，分紅破表！' }, fail: { hp: -8, nw: -25, txt: '實盤滑價過大策略失效，轉回數據顧問。' } },
+          { label: '進入大型科技業擔任資深數據科學家', safe: true, win: { nw: 85, TECH: 6, hp: 3, txt: '高薪又不用盯盤，生活品質極佳！' } }
+        ]
+      },
+
+      // --- 護理與生物專屬 (護理 / 生物) ---
+      {
+        id: 'medbio_trial', cats: ['med_bio'], minS: 2, maxS: 5, tag: '🏥 醫護生技專屬',
+        title: '外商藥廠臨床試驗 (CRA) 轉職機會',
+        desc: '跨國藥廠招募臨床研究專員與醫療專案經理，不需輪大夜班且英文佳者起薪大漲！',
+        choices: [
+          { label: '準備全英文醫學簡報，成功跳槽外商藥廠', skill: 'ENG', diff: 56, win: { nw: 145, ENG: 8, hp: 10, mult: 0.16, txt: '告別花花班！薪水漲幅驚人且作息正常！' }, fail: { ENG: 4, nw: 20, txt: '外商面試競爭激烈，先留原職累積年資。' } },
+          { label: '在醫療體系晉升專科護理師／實驗室主管', safe: true, win: { nw: 65, TECH: 6, DISC: 4, txt: '專業不可取代，穩坐體系核心管理職！' } }
+        ]
+      },
+
+      // --- 大眾傳播與心理學專屬 ---
+      {
+        id: 'hum_ip', cats: ['hum_psy'], minS: 1, maxS: 5, tag: '🎬 傳播心理專屬',
+        title: '自媒體個人品牌與知識付費爆發',
+        desc: '你把媒體敘事或心理洞察做成短影音與線上課程，意外在社群平台破百萬點閱！',
+        choices: [
+          { label: '投入資金打造團隊，全面商業化變現', skill: 'COMM', diff: 54, win: { nw: 190, COMM: 9, FIN: 6, mult: 0.18, txt: '線上課程狂賣上萬套，打破文組低薪魔咒！' }, fail: { nw: -45, hp: -6, txt: '演算法改版流量腰斬，及時收手止損。' } },
+          { label: '維持兼職接業配，穩拿副業現金流', safe: true, win: { nw: 60, COMM: 5, hp: 2, txt: '本業副業雙收，零風險增加收入！' } }
+        ]
+      },
+
+      // --- 獨立交易員專屬 ---
+      {
+        id: 'tr_bull', cats: ['trader'], minS: 1, maxS: 5, tag: '📈 交易員專屬',
+        title: '世紀多頭行情 vs. 黑天鵝插針',
+        desc: '美股科技股與加密市場同步狂飆，你的量化系統發出重倉訊號，要開槓桿拚一波嗎？',
+        choices: [
+          { label: '開 3 倍槓桿順勢加碼，拚年度財富翻倍', skill: 'FIN', diff: 62, win: { nw: 320, FIN: 8, mult: 0.18, txt: '精準逃頂！一波行情賺進別人五年薪水！' }, fail: { nw: -160, hp: -12, txt: '半夜突發利空插針爆倉，慘痛教訓刻骨銘心！' } },
+          { label: '嚴守 1% 單筆風控，穩收波段利潤', safe: true, win: { nw: 85, DISC: 6, FIN: 5, txt: '紀律就是提款機，穩健把獲利放進口袋！' } }
+        ]
+      },
+      {
+        id: 'tr_quant', cats: ['trader'], minS: 2, maxS: 6, tag: '📈 交易員專屬',
+        title: '自研全自動程式交易策略',
+        desc: '長年人工盯盤讓你睡眠不足，若能寫出自動回測與執行機器人，將徹底解放時間。',
+        choices: [
+          { label: '投入研發高頻套利程式並實盤上線', skill: 'TECH', diff: 58, win: { nw: 190, hp: 12, TECH: 8, mult: 0.14, txt: '睡覺時程式也在幫你套利，身心徹底解放！' }, fail: { nw: -55, hp: -4, txt: '策略出現過擬合 bug，手動緊急平倉。' } },
+          { label: '改做長週期波段交易，減少盯盤時間', safe: true, win: { nw: 65, hp: 10, RESIL: 4, txt: '作息恢復正常，績效反而更穩定！' } }
+        ]
+      },
+
+      // --- 技術師傅 / 統包工頭專屬 ---
+      {
+        id: 'con_big', cats: ['contractor'], minS: 2, maxS: 5, tag: '🔧 統包工頭專屬',
+        title: '豪宅整棟裝潢統包大標案',
+        desc: '建商老闆欣賞你的細工，願意把整棟豪宅的水電木工統包給你，但需要先墊付料錢。',
+        choices: [
+          { label: '簽下嚴謹合約接下整棟統包大案', skill: 'COMM', diff: 58, win: { nw: 240, COMM: 8, mult: 0.16, hp: -8, txt: '準時交屋零瑕疵！工程尾款與口碑雙雙到手！' }, fail: { nw: -110, hp: -10, txt: '遇到下游建商拖欠工程款，周轉差點斷裂！' } },
+          { label: '只接口碑老客戶與現金點工案', safe: true, win: { nw: 75, TECH: 5, DISC: 5, txt: '絕不碰爛尾風險，日日現領安心睡覺！' } }
+        ]
+      },
+
+      // --- 精緻農夫專屬 ---
+      {
+        id: 'farm_typhoon', cats: ['farmer'], minS: 1, maxS: 5, tag: '🌾 精緻農夫專屬',
+        title: '超強颱風直撲與智慧溫室考驗',
+        desc: '氣象局發布強颱警報，你滿園即將採收的高單價精品瓜果面臨滅頂危機！',
+        choices: [
+          { label: '提前投資升級抗風鋼構溫室＋搶收直銷', skill: 'TECH', diff: 56, win: { nw: 175, TECH: 8, FIN: 6, mult: 0.14, txt: '溫室完好無傷！災後菜價飆漲讓你大賺一筆！' }, fail: { nw: -85, hp: -8, txt: '強風掀翻帆布，這季心血損失慘重。' } },
+          { label: '投保農業天然災害保險並提前批發出貨', safe: true, win: { nw: 55, FIN: 5, DISC: 4, txt: '妥善避險保本，穩健渡過颱風季！' } }
+        ]
+      },
+
+      // --- 夜市攤販專屬 ---
+      {
+        id: 'ven_chain', cats: ['vendor'], minS: 2, maxS: 6, tag: '🍗 夜市攤販專屬',
+        title: '排隊爆紅！加盟商上門求授權',
+        desc: '美食部落客拍片爆紅，你的秘製雞排天天排隊兩小時，十幾組創業者想捧錢加盟！',
+        choices: [
+          { label: '自建中央廚房開放全台連鎖加盟', skill: 'COMM', diff: 60, win: { nw: 270, COMM: 8, FIN: 8, mult: 0.20, txt: '全台連開 30 家分店！權利金滾滾而來！' }, fail: { nw: -95, hp: -10, txt: '加盟店品管出包挨轟，緊急收回直營止血。' } },
+          { label: '專心顧好創始旗艦店並合法開立發票', safe: true, win: { nw: 95, DISC: 6, FIN: 4, txt: '單店日銷破千片，避開查稅地雷穩賺現金！' } }
+        ]
+      },
+
+      // --- 獨立歌手專屬 ---
+      {
+        id: 'sing_hit', cats: ['singer'], minS: 0, maxS: 4, tag: '🎤 獨立歌手專屬',
+        title: '自費發行全創作專輯 vs. 簽大型唱片約',
+        desc: '你的 Demo 在網路引發熱議，但唱片公司抽成高達 70%；獨立發行則得自己扛製作宣傳費。',
+        choices: [
+          { label: '保留 100% 詞曲版權，獨立發行拚神曲爆紅', skill: 'TECH', diff: 64, win: { nw: 290, TECH: 8, COMM: 8, mult: 0.22, flag: 'hit_song', txt: '主打歌霸榜串流冠軍！版稅與商演接到手軟！' }, fail: { nw: -75, hp: -6, txt: '宣傳預算不夠沒能出圈，靠駐唱慢慢存錢。' } },
+          { label: '簽下合理分潤經紀約，穩定跑校園與商演', safe: true, win: { nw: 85, COMM: 6, RESIL: 4, txt: '穩定累積鐵粉與商演費，零負債起步！' } }
+        ]
+      },
+      {
+        id: 'sing_arena', cats: ['singer'], minS: 3, maxS: 6, tag: '🎤 獨立歌手專屬',
+        title: '萬人體育館世界巡迴演唱會',
+        desc: '主辦方邀你挑戰萬人場館連開三場，票房完售可淨賺數十萬美元，但聲帶壓力極大！',
+        choices: [
+          { label: '加碼頂級舞美全開唱，引爆票房口碑', skill: 'RESIL', diff: 66, win: { nw: 320, COMM: 6, mult: 0.18, hp: -10, txt: '三場秒殺加場！成為世代代表性指標歌手！' }, fail: { nw: -80, hp: -14, txt: '彩排過度聲帶發炎被迫延期，賠了一筆場租。' } },
+          { label: '改辦精緻千人巡演，保護嗓音細水長流', safe: true, win: { nw: 110, hp: 4, TECH: 4, txt: '場場爆滿口碑炸裂，嗓音狀態完美！' } }
+        ]
+      },
+
+      // --- 職業舞者專屬 ---
+      {
+        id: 'dan_world', cats: ['dancer'], minS: 0, maxS: 3, tag: '💃 職業舞者專屬',
+        title: '世界街舞大賽總決賽門票',
+        desc: '你獲得代表出征巴黎世界賽的資格！奪牌將引爆國際代言與巨星巡演邀約，但機票旅費自籌。',
+        choices: [
+          { label: '咬牙自費出征，在世界舞台炸翻全場', skill: 'TECH', diff: 64, win: { nw: 220, TECH: 10, ENG: 6, mult: 0.20, hp: -8, txt: '勇奪世界前四強！巨星御用編舞邀約不斷！' }, fail: { nw: -45, hp: -10, txt: '止步十六強且拉傷膝蓋，但開拓了國際視野。' } },
+          { label: '先留在國內接大型商業演出與教學存資本', safe: true, win: { nw: 75, DISC: 5, TECH: 5, txt: '穩紮穩打存下創業基金，身體保持巔峰！' } }
+        ]
+      },
+      {
+        id: 'dan_studio', cats: ['dancer'], minS: 3, maxS: 6, tag: '💃 職業舞者專屬',
+        title: '35 歲體能轉折：創辦連鎖舞蹈教室',
+        desc: '高強度跳唱讓膝蓋開始發出警訊，你要趁名氣還在時轉型創立舞蹈品牌嗎？',
+        choices: [
+          { label: '重金裝潢黃金地段，打造網紅連鎖舞室', skill: 'FIN', diff: 62, win: { nw: 250, FIN: 8, hp: 10, mult: 0.16, txt: '學生報名大爆滿，成功轉型舞蹈企業家！' }, fail: { nw: -90, hp: -6, txt: '店租壓力過大，縮編為小型精品工作室。' } },
+          { label: '轉任巨星演唱會編舞總監，輕資產變現', safe: true, win: { nw: 105, hp: 12, COMM: 5, txt: '免扛店租又能保護膝蓋，身價越老越值錢！' } }
+        ]
+      },
+
+      // --- 全職業共通實證事件（對應簡報 P.11, P.14, P.16, 投資複利, 健康） ---
+      {
+        id: 'gen_stress80', cats: ['all'], minS: 1, maxS: 4, tag: '📌 簡報 P.14 實證',
+        title: '職場高壓風暴（80% 新人最大痛點）',
+        desc: '調查指出高達 80% 企業抱怨人才「抗壓能力不足」。此刻專案同時爆雷、主管客戶雙重施壓！',
+        choices: [
+          { label: '頂住壓力正面拆彈，展現鋼鐵抗壓性', skill: 'RESIL', diff: 54, win: { RESIL: 8, DISC: 6, nw: 75, mult: 0.10, hp: -6, txt: '危機處理滿分！你成功從 80% 淘汰潮中脫穎而出！' }, fail: { hp: -14, nw: -20, txt: '情緒崩潰請長假調養，錯失年度晉升。' } },
+          { label: '冷靜溝通重新排定優先順序，守護底線', safe: true, win: { COMM: 5, RESIL: 4, hp: 2, txt: '化解無效加班，穩住心態與表現！' } }
+        ]
+      },
+      {
+        id: 'gen_onet_eng', cats: ['all'], minS: 1, maxS: 5, tag: '📌 簡報 P.16 O*NET 指紋',
+        title: '跨領域神技考驗：全英文國際合作',
+        desc: 'O*NET 熱力圖證實「English Language」在六大領域幾乎都名列前茅！一個海外高毛利合作案找上你。',
+        choices: [
+          { label: '自信以全英文簡報談判，搶下國際紅利', skill: 'ENG', diff: 56, win: { nw: 140, ENG: 7, COMM: 6, mult: 0.12, txt: '完美成交！國際報價直接比本土高出一截！' }, fail: { ENG: 4, nw: -10, txt: '聽力卡關錯失訂單，決定痛下苦功補英文。' } },
+          { label: '搭配翻譯軟體與專業文件穩步協助執行', safe: true, win: { ENG: 5, nw: 40, txt: '平順完成跨國交付，英文實戰力悄悄升級！' } }
+        ]
+      },
+      {
+        id: 'gen_soft_att', cats: ['all'], minS: 0, maxS: 4, tag: '📌 簡報 P.11 企業最愛',
+        title: '「工作態度 82.2% × 溝通 81.9%」關鍵評核',
+        desc: '日本與台灣企業調查均指出：態度與溝通的重要性甚至超越純專業技能！關鍵跨部門專案登場。',
+        choices: [
+          { label: '主動跨部門協調當橋樑，扛起成敗責任', skill: 'COMM', diff: 52, win: { COMM: 8, DISC: 8, nw: 85, mult: 0.12, txt: '贏得全公司信任，被列入核心儲備幹部！' }, fail: { hp: -6, nw: -10, txt: '兩邊不討好當了夾心餅乾，學到職場政治課。' } },
+          { label: '準時守諾、細心交付份內工作零失誤', safe: true, win: { DISC: 7, nw: 35, txt: '靠著滿分態度與可靠度，考績穩拿優等！' } }
+        ]
+      },
+      {
+        id: 'gen_invest_etf', cats: ['all'], minS: 1, maxS: 5, tag: '💰 複利與財商',
+        title: '全球股市大回檔：恐慌拋售還是逢低加碼？',
+        desc: '市場因通膨與升息重挫 25%，新聞一片哀嚎，但價值投資大師卻說這是打折拍賣！',
+        choices: [
+          { label: '動用閒錢逢低重倉佈局大盤指數與優質股', skill: 'FIN', diff: 55, win: { nw: 185, FIN: 8, txt: '兩年後股市創歷史新高，這波抄底讓你資產躍升！' }, fail: { nw: -85, hp: -5, txt: '抄在半山腰又忍不住停損，繳了一筆市場學費。' } },
+          { label: '堅持定期定額紀律扣款，不預測高低點', safe: true, win: { nw: 60, FIN: 5, DISC: 3, txt: '時間是最好的朋友，微笑曲線穩健獲利！' } }
+        ]
+      },
+      {
+        id: 'gen_health_warn', cats: ['all'], minS: 3, maxS: 6, tag: '❤️ 健康紅燈警告',
+        title: '健檢紅字警報：三高與自律神經失調',
+        desc: '長年高工時讓你健檢報告滿江紅，醫師嚴肅警告再不調整作息恐怕會提早倒下！',
+        choices: [
+          { label: '咬牙再拚完這季大獎金，下個月再運動', skill: 'RESIL', diff: 65, win: { nw: 110, hp: -12, txt: '拿到高額獎金，但身體代價開始浮現...' }, fail: { hp: -22, nw: -45, txt: '急性病倒住院一週，獎金沒拿到還付醫藥費！' } },
+          { label: '立刻減量休息、安排完整體檢與健身計畫', safe: true, win: { hp: 20, nw: -15, RESIL: 4, txt: '花點小錢買回黃金健康，續航力滿血回歸！' } }
+        ]
+      },
+      {
+        id: 'gen_scam', cats: ['all'], minS: 2, maxS: 6, tag: '⚠️ 財商風控測驗',
+        title: '老同學推薦「月息 5% 穩賺不賠 AI 基金」',
+        desc: '許久未見的同學開著豪車約你喝咖啡，神秘兮兮說有個內部高配息項目只留給熟人。',
+        choices: [
+          { label: '深入查核金流並看穿龐氏騙局，反幫親友止損', skill: 'FIN', diff: 50, win: { FIN: 9, COMM: 5, nw: 45, txt: '神準識破詐騙！親友感激之餘介紹了正當好生意！' }, fail: { nw: -130, hp: -8, txt: '一時貪念投了一筆，平台三個月後惡性倒閉！' } },
+          { label: '禮貌婉拒，只投資受監管的合法金融商品', safe: true, win: { FIN: 5, DISC: 4, txt: '守住本金就是最大勝利！' } }
+        ]
+      },
+      {
+        id: 'gen_mentor', cats: ['all'], minS: 0, maxS: 4, tag: '🌟 貴人提攜',
+        title: '業界傳奇導師的閉門分享會',
+        desc: '一位你敬仰多年的產業前輩舉辦限量交流會，你有機會上台請益並爭取合作。',
+        choices: [
+          { label: '帶著自己熬夜做的分析報告主動毛遂自薦', skill: 'COMM', diff: 52, win: { TECH: 6, COMM: 8, nw: 80, mult: 0.10, txt: '前輩大為驚豔，直接引薦關鍵資源給你！' }, fail: { COMM: 3, DISC: 3, txt: '準備略顯緊張，但仍收穫寶貴人脈名片。' } },
+          { label: '認真做筆記吸收心法，穩步優化自己', safe: true, win: { TECH: 5, DISC: 5, txt: '打通任督二脈，職涯少走三年彎路！' } }
+        ]
+      },
+      {
+        id: 'gen_tax_audit', cats: ['trader', 'contractor', 'farmer', 'vendor', 'singer', 'dancer'], minS: 3, maxS: 6, tag: '🧾 國稅局查稅突襲',
+        title: '金流異常！國稅局來函要求說明資金來源',
+        desc: '因為你近年買房買車太高調，但帳面報稅所得偏低，稅務機關寄來約談通知書！',
+        choices: [
+          { label: '聘請頂尖會計師梳理帳務與合法節稅結構', skill: 'FIN', diff: 60, win: { FIN: 10, nw: -15, txt: '完美合規過關！未來資產傳承更加安心！' }, fail: { nw: -125, hp: -8, txt: '被認定漏報遭到補稅加罰鍰，荷包大失血！' } },
+          { label: '主動補申報並成立合法公司正規納稅', safe: true, win: { nw: -35, FIN: 6, DISC: 4, txt: '花小錢換取永久合規，反而更容易跟銀行貸款！' } }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 5. 開局投胎與職業選擇控制
+    // =========================================================================
+    let setup = {
+      diff: 'hard',
+      faction: 'academic',
+      degree: 'bachelor',
+      careerId: 'cs',
+      bg: null,
+      skills: {},
+      baseSkills: {},
+      tweakPts: 8,
+      rerolls: 3
+    };
+
+    let G = null;
+    let liveChartInst = null;
+    let endParallelChartInst = null;
+    let endRadarChartInst = null;
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function getSavedData() {
+      try {
+        const raw = localStorage.getItem('career_sim_v5_save');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [], bestNW: Number(parsed.bestNW) || 0 };
+        }
+      } catch (e) {}
+      return { unlocked: [], bestNW: 0 };
+    }
+
+    function saveEndingData(endId, nw) {
+      try {
+        const d = getSavedData();
+        if (!d.unlocked.includes(endId)) d.unlocked.push(endId);
+        if (Math.round(nw) > d.bestNW) d.bestNW = Math.round(nw);
+        localStorage.setItem('career_sim_v5_save', JSON.stringify(d));
+        updateHeaderGalleryCount();
+      } catch (e) {}
+    }
+
+    function updateHeaderGalleryCount() {
+      const d = getSavedData();
+      const el = document.getElementById('header-gallery-count');
+      if (el) el.textContent = `${d.unlocked.length}/${ENDINGS.length}`;
+    }
+
+    function getSelectedCareerObj() {
+      const list = setup.faction === 'academic' ? ACADEMIC_CAREERS : ALT_CAREERS;
+      return list.find(c => c.id === setup.careerId) || list[0];
+    }
+
+    function ensureValidCareerSelection() {
+      const list = setup.faction === 'academic' ? ACADEMIC_CAREERS : ALT_CAREERS;
+      const cur = list.find(c => c.id === setup.careerId);
+      const tech = setup.skills.TECH || 0;
+      if (!cur || (cur.minTech && tech < cur.minTech)) {
+        const fallback = list.find(c => !c.minTech || tech >= c.minTech) || list[0];
+        setup.careerId = fallback.id;
+      }
+    }
+
+    function setDifficulty(key) {
+      setup.diff = key;
+      SFX.click();
+      ['easy', 'hard', 'hell'].forEach(k => {
+        const btn = document.getElementById(`diff-${k}`);
+        if (!btn) return;
+        if (k === key) {
+          btn.className = 'py-2.5 sm:py-1.5 px-2 rounded-lg text-xs font-black border-2 border-brand-500 bg-brand-500 text-white shadow-sm transition';
+        } else {
+          btn.className = 'py-2.5 sm:py-1.5 px-2 rounded-lg text-xs font-black border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition';
+        }
+      });
+      const descEl = document.getElementById('diff-desc');
+      if (descEl) descEl.textContent = DIFFS[key].desc;
+    }
+
+    function rollBirth(isManual = false) {
+      if (isManual) {
+        if (setup.rerolls <= 0) {
+          showToast('🎲 重新投胎次數已用完！可用自由微調點數調整能力');
+          return;
+        }
+        setup.rerolls -= 1;
+        SFX.click();
+      } else {
+        setup.rerolls = 3;
+      }
+
+      const bg = BIRTH_BGS[Math.floor(Math.random() * BIRTH_BGS.length)];
+      setup.bg = bg;
+      setup.tweakPts = 8;
+      setup.skills = {};
+      setup.baseSkills = {};
+
+      SKILL_KEYS.forEach(k => {
+        const base = 18 + Math.floor(Math.random() * 19) + (bg.bonus[k] || 0);
+        setup.skills[k] = Math.min(48, base);
+        setup.baseSkills[k] = setup.skills[k];
+      });
+
+      ensureValidCareerSelection();
+      renderBirthPanel();
+      renderCareers();
+      renderDegreeCards();
+    }
+
+    function tweakSkill(key, delta) {
+      if (delta > 0 && setup.tweakPts <= 0) {
+        showToast('沒有剩餘微調點數了！可先扣減其他能力');
+        return;
+      }
+      if (delta < 0 && setup.skills[key] <= Math.max(10, setup.baseSkills[key] - 6)) {
+        showToast('單項能力最多只能下調 6 點！');
+        return;
+      }
+      if (delta > 0 && setup.skills[key] >= 55) {
+        showToast('開局單項能力上限為 55 點！');
+        return;
+      }
+      SFX.click();
+      setup.skills[key] += delta;
+      setup.tweakPts -= delta;
+      ensureValidCareerSelection();
+      renderBirthPanel();
+      renderCareers();
+      renderDegreeCards();
+    }
+
+    function renderBirthPanel() {
+      if (!setup.bg) return;
+      document.getElementById('birth-bg-name').textContent = setup.bg.name;
+      const cashBadge = document.getElementById('birth-bg-cash');
+      cashBadge.textContent = setup.bg.cash >= 0 ? `啟動資金 +$${setup.bg.cash}k` : `背負債務 -$${Math.abs(setup.bg.cash)}k`;
+      cashBadge.className = `px-2 py-0.5 rounded-full text-xs font-black ${setup.bg.cash >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`;
+      document.getElementById('birth-bg-desc').textContent = setup.bg.desc;
+      document.getElementById('tweak-pts').textContent = setup.tweakPts;
+      document.getElementById('reroll-left').textContent = setup.rerolls;
+
+      const curCareer = getSelectedCareerObj();
+      const grid = document.getElementById('birth-skills-grid');
+      grid.innerHTML = SKILL_KEYS.map(k => {
+        const val = setup.skills[k];
+        const isCore = curCareer && curCareer.req.includes(k);
+        return `
+          <div class="p-3 rounded-xl border ${isCore ? 'border-brand-300 bg-orange-50/50' : 'border-slate-200 bg-slate-50/70'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-xs font-black text-slate-900">${SKILL_META[k].name} ${isCore ? '<span class="text-brand-600">★核心</span>' : ''}</span>
+                <div class="text-[11px] text-slate-500 leading-tight mt-0.5">${SKILL_META[k].desc}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="tweakSkill('${k}', -1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 font-black text-sm flex items-center justify-center">-</button>
+                <span class="w-7 text-center text-sm font-black ${k === 'TECH' && val >= 38 ? 'text-brand-600' : 'text-slate-900'}">${val}</span>
+                <button onclick="tweakSkill('${k}', 1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-slate-900 hover:bg-slate-700 active:scale-95 text-white font-black text-sm flex items-center justify-center">+</button>
+              </div>
+            </div>
+            <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${isCore ? 'bg-brand-500' : 'bg-slate-600'} transition-all" style="width:${Math.min(100, val * 1.8)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchFaction(fac) {
+      setup.faction = fac;
+      SFX.click();
+      ensureValidCareerSelection();
+
+      const tabAc = document.getElementById('tab-ac');
+      const tabAlt = document.getElementById('tab-alt');
+      const panelAc = document.getElementById('panel-faction-ac');
+      const panelAlt = document.getElementById('panel-faction-alt');
+
+      if (fac === 'academic') {
+        tabAc.className = 'px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black bg-white text-brand-600 shadow transition text-center';
+        tabAlt.className = 'px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900 transition text-center';
+        panelAc.classList.remove('hidden');
+        panelAlt.classList.add('hidden');
+      } else {
+        tabAlt.className = 'px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black bg-amber-500 text-white shadow transition text-center';
+        tabAc.className = 'px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900 transition text-center';
+        panelAlt.classList.remove('hidden');
+        panelAc.classList.add('hidden');
+      }
+      renderDegreeCards();
+      renderCareers();
+      renderBirthPanel();
+    }
+
+    function selectDegree(deg) {
+      setup.degree = deg;
+      SFX.click();
+      renderDegreeCards();
+    }
+
+    function renderDegreeCards() {
+      const c = getSelectedCareerObj();
+      const degBox = document.getElementById('degree-section-box');
+      const licBox = document.getElementById('license-notice-box');
+      if (!degBox || !licBox || setup.faction !== 'academic') return;
+
+      if (c.noMasterPrem) {
+        degBox.classList.add('hidden');
+        licBox.classList.remove('hidden');
+        document.getElementById('license-notice-title').textContent = `【${c.name}】採國家執照與實務經驗軌（無碩士溢酬數據）`;
+        return;
+      }
+
+      degBox.classList.remove('hidden');
+      licBox.classList.add('hidden');
+
+      const opts = [
+        { id: 'bachelor', icon: '🎓', title: '大學學士（22歲進職場）', sub: `起跑快、省 2 年學費與時間成本｜${c.name}中位數 $${c.bSal}k/年` },
+        { id: 'master',   icon: '🏛️', title: `研究所碩士（24歲進職場 · +${c.prem}% 溢酬）`, sub: `多背 $36k 學費 + 2 年零薪｜${c.name}中位數 $${c.mSal}k/年` }
+      ];
+
+      document.getElementById('degree-cards').innerHTML = opts.map(o => `
+        <button onclick="selectDegree('${o.id}')" class="text-left p-3.5 rounded-xl border-2 transition ${setup.degree === o.id ? 'card-selected-ac' : 'border-slate-200 bg-slate-50/70 hover:border-orange-300'}">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-sm text-slate-900">${o.icon} ${o.title}</span>
+            ${setup.degree === o.id ? '<span class="px-2 py-0.5 rounded bg-brand-500 text-white text-[10px] font-black">已選擇</span>' : ''}
+          </div>
+          <div class="text-xs text-slate-500 mt-1">${o.sub}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectCareer(id) {
+      const list = setup.faction === 'academic' ? ACADEMIC_CAREERS : ALT_CAREERS;
+      const target = list.find(c => c.id === id);
+      if (!target) return;
+      if (target.minTech && (setup.skills.TECH || 0) < target.minTech) {
+        SFX.fail();
+        showToast(`🔒 選擇【${target.name}】需要「專業實戰 ≥ ${target.minTech}」（目前 ${setup.skills.TECH}），請透過微調點數或重新投胎達標！`);
+        return;
+      }
+      SFX.click();
+      setup.careerId = id;
+      renderCareers();
+      renderDegreeCards();
+      renderBirthPanel();
+    }
+
+    function renderCareers() {
+      const tech = setup.skills.TECH || 0;
+
+      // 陣營 A: 17 科系像素圖鑑
+      const acGrid = document.getElementById('ac-career-grid');
+      if (acGrid) {
+        acGrid.innerHTML = ACADEMIC_CAREERS.map(c => {
+          const locked = c.minTech && tech < c.minTech;
+          const sel = setup.faction === 'academic' && setup.careerId === c.id;
+          const salInfo = c.noMasterPrem
+            ? `<span class="text-amber-700 font-black">執照經驗軌 · 約 $${c.bSal}k</span>`
+            : `學 $${c.bSal}k <span class="text-brand-600 font-black">碩 $${c.mSal}k (+${c.prem}%)</span>`;
+          return `
+            <button onclick="selectCareer('${c.id}')" class="text-left p-2.5 rounded-xl border-2 transition flex items-center gap-2.5 ${sel ? 'card-selected-ac' : (locked ? 'border-slate-200 bg-slate-100/80 opacity-65' : 'border-slate-200 bg-white hover:border-orange-300')}">
+              <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 p-1 shrink-0 flex items-center justify-center">
+                ${buildPixelCharSVG(c.id)}
+              </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-black text-sm text-slate-900 truncate">${c.name}</span>
+                  ${locked ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-black shrink-0">🔒專業≥${c.minTech}</span>` : (c.minTech ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-black shrink-0">✓已解鎖</span>` : '')}
+                </div>
+                <div class="text-[11px] text-slate-600">${salInfo}</div>
+                <div class="text-[10px] text-slate-400">工時 ${c.hrs}h · 核心:${c.req.map(r => SKILL_META[r].short).join('/')}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 陣營 B: 6 非學歷職業像素圖鑑（明亮白底風格）
+      const altGrid = document.getElementById('alt-career-grid');
+      if (altGrid) {
+        altGrid.innerHTML = ALT_CAREERS.map(c => {
+          const locked = c.minTech && tech < c.minTech;
+          const sel = setup.faction === 'alt' && setup.careerId === c.id;
+          return `
+            <button onclick="selectCareer('${c.id}')" class="text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 ${sel ? 'card-selected-alt' : (locked ? 'border-slate-200 bg-slate-100/80 opacity-65' : 'border-amber-200/80 bg-white hover:border-amber-400')}">
+              <div class="w-16 h-16 rounded-xl bg-amber-50/70 border border-amber-200 p-1 shrink-0 flex items-center justify-center">
+                ${buildPixelCharSVG(c.id)}
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-black text-sm sm:text-base text-slate-900">${c.name}</span>
+                  ${locked ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-black shrink-0">🔒 專業實戰 ≥ ${c.minTech}</span>` : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black shrink-0">揭露率 ${Math.round(c.taxRate * 100)}%</span>`}
+                </div>
+                <div class="text-[11px] font-bold text-amber-700">${c.sub}</div>
+                <p class="text-xs text-slate-600 leading-snug">${c.desc}</p>
+                <div class="text-[10px] text-slate-500 pt-0.5">每週工時 ${c.hrs}h · 核心能力：${c.req.map(r => SKILL_META[r].short).join(' / ')}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 6. 主遊戲迴圈（7 階段推演、事件檢定、40 歲前免清算計息）
+    // =========================================================================
+    function showScreen(name) {
+      ['setup', 'game', 'end'].forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.toggle('hidden', s !== name);
+      });
+      const restartBtn = document.getElementById('headerRestartBtn');
+      if (restartBtn) restartBtn.classList.toggle('hidden', name === 'setup');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goSetup() {
+      SFX.click();
+      showScreen('setup');
+    }
+
+    function startGame() {
+      if (!setup.bg) rollBirth(false);
+      ensureValidCareerSelection();
+      const career = getSelectedCareerObj();
+      if (career.minTech && setup.skills.TECH < career.minTech) {
+        showToast(`🔒 選擇【${career.name}】需「專業實戰 ≥ ${career.minTech}」！`);
+        return;
+      }
+
+      SFX.levelup();
+      G = {
+        diff: setup.diff,
+        faction: setup.faction,
+        degree: career.noMasterPrem ? 'license' : setup.degree,
+        career: career,
+        bg: setup.bg,
+        skills: { ...setup.skills },
+        nw: setup.bg.cash,
+        hp: setup.bg.hp,
+        taxCum: 0,
+        actualCum: Math.max(0, setup.bg.cash),
+        multBonus: 0,
+        stageIdx: 0,
+        eventQueue: [],
+        eventStep: 0,
+        usedEvents: new Set(),
+        flags: new Set(),
+        historyLabels: ['18歲'],
+        historyNW: [Math.round(setup.bg.cash)],
+        historyTax: [0],
+        finalEnding: null,
+        lastSettleDebtInterest: 0
+      };
+
+      document.getElementById('game-log').innerHTML = '';
+      addLog(`🧬 出身【${G.bg.name}】（啟動資金 $${G.bg.cash}k），展開【${G.career.name}】人生！`);
+      showScreen('game');
+      initLiveChart();
+      startStage();
+    }
+
+    function getCareerMultiplier() {
+      const st = STAGES[G.stageIdx];
+      const reqVal = st.req + DIFFS[G.diff].reqShift;
+      const metCount = G.career.req.filter(k => G.skills[k] >= reqVal).length;
+      const coreMult = metCount === 3 ? 1.25 : (metCount === 2 ? 1.08 : (metCount === 1 ? 0.96 : 0.85));
+      const hpPenalty = G.hp < 35 ? 0.88 : 1.0;
+      const total = Math.max(0.65, Number(((coreMult + G.multBonus) * hpPenalty).toFixed(2)));
+      return { total, metCount, reqVal };
+    }
+
+    function updateHUD() {
+      const st = STAGES[G.stageIdx];
+      const m = getCareerMultiplier();
+
+      document.getElementById('hud-stage-badge').textContent = `Stage ${G.stageIdx + 1}/7`;
+      document.getElementById('hud-age-title').textContent = st.label;
+      document.getElementById('hud-job-badge').textContent = G.faction === 'academic'
+        ? (G.career.noMasterPrem ? `${G.career.name}·執照經驗軌` : `${G.career.name}·${G.degree === 'master' ? '碩士' : '學士'}`)
+        : `${G.career.name}·實戰派`;
+
+      const diffEl = document.getElementById('hud-diff-badge');
+      diffEl.textContent = DIFFS[G.diff].label;
+      diffEl.className = `px-1.5 py-0.5 rounded text-[10px] font-black shrink-0 ${DIFFS[G.diff].badgeClass}`;
+
+      document.getElementById('hud-flags-count').textContent = `🔗 伏筆: ${G.flags.size}`;
+      document.getElementById('hud-progress').style.width = `${Math.round(((G.stageIdx + 1) / STAGES.length) * 100)}%`;
+
+      const nwEl = document.getElementById('hud-nw');
+      const nwSub = document.getElementById('hud-nw-sub');
+      const nwBox = document.getElementById('hud-box-nw');
+      nwEl.textContent = `${G.nw < 0 ? '-' : ''}$${Math.abs(Math.round(G.nw))}k`;
+      nwEl.className = `text-base sm:text-lg font-black ${G.nw < 0 ? 'text-rose-400' : 'text-amber-400'}`;
+
+      if (G.stageIdx <= 3) {
+        nwSub.textContent = G.nw < 0 ? '⏳ 40歲前免清算(6%息)' : '🛡️ 40歲前免清算';
+        nwSub.className = `text-[10px] ${G.nw < 0 ? 'text-amber-300' : 'text-emerald-300'}`;
+        nwBox.classList.remove('danger-pulse');
+      } else {
+        nwSub.textContent = G.nw < -60 ? '🚨 跌破-$100k即清算！' : '⚠️ 40歲後恢復清算';
+        nwSub.className = `text-[10px] ${G.nw < -60 ? 'text-rose-300 font-black' : 'text-slate-300'}`;
+        nwBox.classList.toggle('danger-pulse', G.nw < -60);
+      }
+
+      const hpEl = document.getElementById('hud-hp');
+      const hpSub = document.getElementById('hud-hp-sub');
+      const hpBox = document.getElementById('hud-box-hp');
+      hpEl.textContent = `${Math.round(G.hp)} / 100`;
+      hpEl.className = `text-base sm:text-lg font-black ${G.hp < 35 ? 'text-rose-400' : (G.hp < 60 ? 'text-amber-300' : 'text-emerald-400')}`;
+      hpSub.textContent = G.hp < 35 ? '🚨 亞健康警報！HP歸零即ICU' : (G.hp < 60 ? '略感疲憊，注意作息' : '體力狀態良好');
+      hpBox.classList.toggle('danger-pulse', G.hp < 35);
+
+      document.getElementById('hud-mult').textContent = `×${m.total.toFixed(2)}`;
+      document.getElementById('hud-mult-sub').textContent = `核心達標 ${m.metCount}/3 ${m.metCount === 3 ? '🔥紅利' : ''}`;
+      document.getElementById('hud-tax').textContent = `$${Math.round(G.taxCum)}k`;
+      document.getElementById('hud-tax-sub').textContent = `揭露率 ${G.faction === 'alt' ? Math.round(G.career.taxRate * 100) : 100}%`;
+
+      renderLiveSkills(m.reqVal);
+    }
+
+    function renderLiveSkills(reqVal) {
+      document.getElementById('stage-req-tag').textContent = `本階門檻：${reqVal}`;
+      document.getElementById('live-skills').innerHTML = SKILL_KEYS.map(k => {
+        const val = Math.round(G.skills[k]);
+        const isCore = G.career.req.includes(k);
+        const pass = val >= reqVal;
+        return `
+          <div class="p-2 rounded-xl border ${isCore ? (pass ? 'border-emerald-300 bg-emerald-50/50' : 'border-orange-300 bg-orange-50/50') : 'border-slate-200 bg-slate-50/70'}">
+            <div class="flex items-center justify-between text-[11px] font-black">
+              <span class="text-slate-800">${SKILL_META[k].short}${isCore ? '<span class="text-brand-600">★</span>' : ''}</span>
+              <span class="${isCore ? (pass ? 'text-emerald-600' : 'text-rose-600') : 'text-slate-700'}">${val}</span>
+            </div>
+            <div class="relative h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+              <div class="h-full ${isCore ? (pass ? 'bg-emerald-500' : 'bg-brand-500') : 'bg-slate-500'} transition-all" style="width:${Math.min(100, val)}%"></div>
+              ${isCore ? `<div class="absolute top-0 bottom-0 w-0.5 bg-slate-900" style="left:${Math.min(98, reqVal)}%"></div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addLog(text) {
+      const log = document.getElementById('game-log');
+      if (!log) return;
+      const item = document.createElement('div');
+      item.className = 'p-2 rounded-lg bg-slate-50 border border-slate-100 leading-snug';
+      item.textContent = text;
+      log.prepend(item);
+    }
+
+    function switchSideTab(tab) {
+      const chartBtn = document.getElementById('side-tab-chart');
+      const logBtn = document.getElementById('side-tab-log');
+      const chartPanel = document.getElementById('side-panel-chart');
+      const logPanel = document.getElementById('side-panel-log');
+      if (tab === 'chart') {
+        chartBtn.className = 'px-2.5 py-1 rounded-md text-xs font-black bg-white text-brand-600 shadow-sm transition';
+        logBtn.className = 'px-2.5 py-1 rounded-md text-xs font-black text-slate-500 hover:text-slate-800 transition';
+        chartPanel.classList.remove('hidden');
+        logPanel.classList.add('hidden');
+      } else {
+        logBtn.className = 'px-2.5 py-1 rounded-md text-xs font-black bg-white text-brand-600 shadow-sm transition';
+        chartBtn.className = 'px-2.5 py-1 rounded-md text-xs font-black text-slate-500 hover:text-slate-800 transition';
+        logPanel.classList.remove('hidden');
+        chartPanel.classList.add('hidden');
+      }
+    }
+
+    function startStage() {
+      const st = STAGES[G.stageIdx];
+      updateHUD();
+      renderStage('idle');
+
+      document.getElementById('panel-focus').classList.remove('hidden');
+      document.getElementById('panel-event').classList.add('hidden');
+      document.getElementById('panel-settle').classList.add('hidden');
+      document.getElementById('focus-stage-label').textContent = st.label;
+
+      document.getElementById('focus-options').innerHTML = FOCUS_LIST.map(f => `
+        <button onclick="pickFocus('${f.id}')" class="text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-brand-500 hover:bg-orange-50/40 bg-white transition space-y-1">
+          <div class="font-black text-sm text-slate-900">${f.icon} ${f.title}</div>
+          <div class="text-xs text-slate-500">${f.desc}</div>
+        </button>
+      `).join('');
+    }
+
+    function pickFocus(focusId) {
+      const f = FOCUS_LIST.find(x => x.id === focusId);
+      if (!f) return;
+      SFX.click();
+      Object.entries(f.eff).forEach(([k, v]) => {
+        if (k === 'hp') G.hp = Math.max(0, Math.min(100, G.hp + v));
+        else G.skills[k] = Math.min(100, (G.skills[k] || 0) + v);
+      });
+      addLog(`🎯 [${STAGES[G.stageIdx].label.split(' ')[0]}] 重心選擇：${f.title}`);
+      spawnStageFX(`${f.icon} 能力提升`, '#FF6B2C');
+
+      if (G.hp <= 0) {
+        triggerEnding('bad_icu');
+        return;
+      }
+
+      buildEventQueue();
+      G.eventStep = 0;
+      document.getElementById('panel-focus').classList.add('hidden');
+      document.getElementById('panel-event').classList.remove('hidden');
+      updateHUD();
+      showEvent();
+    }
+
+    function buildEventQueue() {
+      const s = G.stageIdx;
+      const cat = G.career.cat;
+      const eligible = EVENTS.filter(ev => !G.usedEvents.has(ev.id) && s >= ev.minS && s <= ev.maxS);
+      const spec = eligible.filter(ev => ev.cats.includes(cat));
+      const gen = eligible.filter(ev => ev.cats.includes('all') || (G.faction === 'alt' && ev.cats.includes(G.career.id)));
+
+      const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+      const picked = [];
+      const addFrom = arr => {
+        for (const ev of shuffle(arr)) {
+          if (picked.length >= 3) break;
+          if (!picked.some(x => x.id === ev.id)) picked.push(ev);
+        }
+      };
+
+      addFrom(spec);
+      addFrom(gen);
+      if (picked.length < 3) {
+        const fallbackPool = EVENTS.filter(ev =>
+          ev.cats.includes(cat) ||
+          ev.cats.includes('all') ||
+          (G.faction === 'alt' && ev.cats.includes(G.career.id))
+        );
+        addFrom(fallbackPool);
+      }
+      G.eventQueue = picked;
+    }
+
+    const SAFE_UNEXPECTED_FAILS = [
+      { nw: -30, hp: -5, RESIL: 3, txt: '計畫趕不上變化！原以為最穩妥的路線突然碰上政策急轉彎，小賠一筆也學到教訓。' },
+      { nw: -25, hp: -6, RESIL: 3, txt: '人生總有黑天鵝！保守執行卻遇到上游合作方臨時出包，連帶影響你的績效與心情。' },
+      { nw: -40, hp: -4, FIN: 2,   txt: '突發意外開銷打亂了原本的穩健盤算，雖然保住基本盤，荷包還是縮水了一點。' },
+      { nw: -20, hp: -8, RESIL: 4, txt: '大環境景氣突襲降溫，就算步步為營也難免被波及，身心備受煎熬但抗壓微幅提升。' },
+      { nw: -35, hp: -5, DISC: 2,  txt: '天有不測風雲！原本十拿九穩的安排因突發狀況被迫延期，付出額外的時間與金錢成本。' }
+    ];
+
+    function getUnexpectedSafeFail() {
+      return SAFE_UNEXPECTED_FAILS[Math.floor(Math.random() * SAFE_UNEXPECTED_FAILS.length)];
+    }
+
+    function calcProb(choice) {
+      const diffMod = DIFFS[G.diff].probBonus;
+      if (choice.safe) {
+        // 穩健策略依「工作態度 + 抗壓韌性」計算高勝率，但絕不給 100%（最高 92%），保留人生意外感
+        const avgStable = ((G.skills.DISC || 25) + (G.skills.RESIL || 25)) / 2;
+        const raw = 75 + (avgStable - 35) * 0.42 + diffMod * 0.65;
+        return Math.max(64, Math.min(92, Math.round(raw)));
+      }
+      const val = G.skills[choice.skill] || 20;
+      const raw = 55 + (val - choice.diff) * 1.65 + diffMod;
+      return Math.max(15, Math.min(92, Math.round(raw)));
+    }
+
+    function showEvent() {
+      const ev = G.eventQueue[G.eventStep];
+      if (!ev) {
+        settleStage();
+        return;
+      }
+      G.usedEvents.add(ev.id);
+
+      document.getElementById('ev-counter').textContent = `事件 ${G.eventStep + 1} / ${G.eventQueue.length}`;
+      document.getElementById('ev-badge').textContent = ev.tag;
+      document.getElementById('ev-title').textContent = ev.title;
+      document.getElementById('ev-desc').textContent = ev.desc;
+      document.getElementById('ev-result').classList.add('hidden');
+
+      const choicesEl = document.getElementById('ev-choices');
+      choicesEl.classList.remove('hidden');
+      choicesEl.innerHTML = ev.choices.map((ch, idx) => {
+        const prob = calcProb(ch);
+        const badge = ch.safe
+          ? `<span class="self-start sm:self-center px-2.5 py-1 rounded-md bg-teal-100 text-teal-800 text-[11px] font-black shrink-0">🛡️ 穩健策略 · ${prob}%</span>`
+          : `<span class="self-start sm:self-center px-2.5 py-1 rounded-md ${prob >= 70 ? 'bg-sky-100 text-sky-700' : (prob >= 45 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')} text-[11px] font-black shrink-0">🎲 ${SKILL_META[ch.skill].short}檢定 · ${prob}%</span>`;
+        return `
+          <button onclick="chooseEvent(${idx})" class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 ${ch.safe ? 'border-teal-200 hover:border-teal-500 bg-teal-50/30' : 'border-slate-200 hover:border-brand-500 bg-white'} active:scale-[0.99] transition flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <span class="font-bold text-sm text-slate-900 leading-snug">${ch.label}</span>
+            ${badge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function chooseEvent(idx) {
+      const ev = G.eventQueue[G.eventStep];
+      const ch = ev.choices[idx];
+      if (!ch) return;
+
+      const prob = calcProb(ch);
+      const roll = Math.floor(Math.random() * 100) + 1;
+      const isWin = roll <= prob;
+      const outcome = isWin ? ch.win : (ch.fail || getUnexpectedSafeFail());
+
+      const deltas = [];
+      Object.entries(outcome).forEach(([k, v]) => {
+        if (k === 'txt') return;
+        if (k === 'flag') {
+          G.flags.add(v);
+          deltas.push('🔗 觸發關鍵伏筆');
+        } else if (k === 'nw') {
+          G.nw += v;
+          if (v > 0) {
+            G.actualCum += v;
+            G.taxCum += v * (G.faction === 'alt' ? G.career.taxRate : 1);
+          }
+          deltas.push(`💰 ${v >= 0 ? '+' : '-'}$${Math.abs(v)}k`);
+        } else if (k === 'hp') {
+          G.hp = Math.max(0, Math.min(100, G.hp + v));
+          deltas.push(`❤️ HP ${v >= 0 ? '+' : ''}${v}`);
+        } else if (k === 'mult') {
+          G.multBonus += v;
+          deltas.push(`📈 薪資倍率 +${Math.round(v * 100)}%`);
+        } else if (SKILL_KEYS.includes(k)) {
+          G.skills[k] = Math.max(5, Math.min(100, G.skills[k] + v));
+          deltas.push(`⭐ ${SKILL_META[k].short} ${v >= 0 ? '+' : ''}${v}`);
+        }
+      });
+
+      if (isWin) {
+        SFX.win();
+        renderStage('jump', outcome.txt);
+        spawnStageFX(deltas[0] || '✨ 檢定成功！', '#10B981');
+      } else {
+        SFX.fail();
+        renderStage('shock', outcome.txt);
+        spawnStageFX(deltas[0] || (ch.safe ? '🌪️ 突發意外！' : '💥 遭遇波折'), '#F43F5E');
+      }
+
+      addLog(`${isWin ? '✅' : '⚠️'} ${ev.title}：${outcome.txt}`);
+      updateHUD();
+
+      document.getElementById('ev-choices').classList.add('hidden');
+      const resBox = document.getElementById('ev-result');
+      resBox.classList.remove('hidden');
+      resBox.className = `p-4 rounded-xl border-2 space-y-3 ${isWin ? 'border-emerald-300 bg-emerald-50/60' : 'border-rose-300 bg-rose-50/60'}`;
+      document.getElementById('res-banner-status').textContent = isWin
+        ? (ch.safe ? '🛡️ 穩健策略順利過關' : '🎉 檢定大成功！')
+        : (ch.safe ? '🌪️ 計畫趕不上變化！（遭遇意外）' : '💥 檢定失利...');
+      document.getElementById('res-banner-status').className = `px-2.5 py-1 rounded text-xs font-black ${isWin ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`;
+      document.getElementById('res-banner-roll').textContent = `擲出 ${roll} / 門檻 ${prob}`;
+      document.getElementById('res-banner-text').textContent = outcome.txt;
+      document.getElementById('res-banner-deltas').innerHTML = deltas.map(d => `<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-800">${d}</span>`).join('');
+
+      const nextBtn = document.getElementById('ev-next-btn');
+      nextBtn.textContent = G.hp <= 0 ? '🚑 體力歸零！查看結算 ➔' : (G.eventStep + 1 < G.eventQueue.length ? '下一個事件 ➔' : '前往本階段財務結算 ➔');
+    }
+
+    function nextAfterEvent() {
+      SFX.click();
+      if (G.hp <= 0) {
+        triggerEnding('bad_icu');
+        return;
+      }
+      G.eventStep += 1;
+      if (G.eventStep < G.eventQueue.length) {
+        showEvent();
+      } else {
+        settleStage();
+      }
+    }
+
+    function settleStage() {
+      const st = STAGES[G.stageIdx];
+      const m = getCareerMultiplier();
+      const livingYearly = st.living * DIFFS[G.diff].livingMult;
+      const totalLiving = Math.round(livingYearly * st.years);
+
+      let earned = 0;
+      let tuition = 0;
+      let headline = '';
+
+      if (G.faction === 'academic') {
+        if (G.stageIdx === 0) {
+          tuition = 32;
+          earned = Math.round(14 * st.years);
+          headline = `🎓 大學四年完成！支出學費 $${tuition}k、打工/獎學金賺進 $${earned}k`;
+        } else if (G.stageIdx === 1 && G.degree === 'master' && !G.career.noMasterPrem) {
+          tuition = 36;
+          earned = Math.round(G.career.mSal * ACS_CURVES[G.career.curve][0] * m.total * 1);
+          headline = `🏛️ 碩士畢業進職場！扛了 2 年零薪與 $${tuition}k 學費，24歲正式領高薪！`;
+        } else {
+          const baseSal = (!G.career.noMasterPrem && G.degree === 'master') ? G.career.mSal : G.career.bSal;
+          const curveMult = ACS_CURVES[G.career.curve][Math.max(0, st.acsIdx)];
+          earned = Math.round(baseSal * curveMult * m.total * st.years);
+          headline = `💼 ${st.label} 結算完成！本階段薪資收入 $${earned}k`;
+        }
+      } else {
+        const expBoost = 0.58 + G.stageIdx * 0.14;
+        const swing = 1 + (Math.random() * 2 - 1) * (G.career.vol * 0.35);
+        earned = Math.round(G.career.baseCash * expBoost * m.total * swing * st.years);
+        const hpCost = Math.round(G.career.hpDrain * 0.55);
+        G.hp = Math.max(0, G.hp - hpCost);
+        headline = `🔥 實戰現金流結算！本階段淨入帳 $${earned}k（高工時耗損 HP -${hpCost}）`;
+      }
+
+      const taxAdded = Math.round(earned * (G.faction === 'alt' ? G.career.taxRate : 1));
+      G.actualCum += earned;
+      G.taxCum += taxAdded;
+
+      // 投資複利或 6% 負債複利計息
+      let financeDelta = 0;
+      let financeLabel = '';
+      const preNet = G.nw + earned - totalLiving - tuition;
+      if (preNet >= 0) {
+        const r = 0.045 + Math.min(0.03, (G.skills.FIN - 40) * 0.0005);
+        const rate = Math.max(0.025, r);
+        financeDelta = Math.round(preNet * (Math.pow(1 + rate, st.years * 0.5) - 1));
+        financeLabel = `📈 投資複利收益（實質年化 ${(rate * 100).toFixed(1)}%）`;
+      } else {
+        financeDelta = -Math.round(Math.abs(preNet) * (Math.pow(1.06, st.years) - 1));
+        financeLabel = `💸 負債 6% 複利利息（40歲前免清算但利息照算！）`;
+      }
+
+      G.nw = Math.round(preNet + financeDelta);
+      G.historyLabels.push(st.shortAge);
+      G.historyNW.push(G.nw);
+      G.historyTax.push(Math.round(G.taxCum));
+
+      SFX.cash();
+      updateHUD();
+      updateLiveChart();
+      renderStage(G.nw >= 0 ? 'jump' : 'shock');
+
+      document.getElementById('panel-event').classList.add('hidden');
+      document.getElementById('panel-settle').classList.remove('hidden');
+      document.getElementById('settle-stage-name').textContent = st.label;
+      document.getElementById('settle-headline').textContent = headline;
+
+      document.getElementById('settle-breakdown').innerHTML = `
+        <div class="flex justify-between"><span>💰 本階段總收入（倍率 ×${m.total.toFixed(2)}）</span><strong class="text-emerald-600">+$${earned}k</strong></div>
+        ${tuition > 0 ? `<div class="flex justify-between"><span>🎓 學雜費與深造支出</span><strong class="text-rose-600">-$${tuition}k</strong></div>` : ''}
+        <div class="flex justify-between"><span>🏠 ${st.years} 年基本生活與家庭開銷</span><strong class="text-slate-700">-$${totalLiving}k</strong></div>
+        <div class="flex justify-between"><span>${financeLabel}</span><strong class="${financeDelta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${financeDelta >= 0 ? '+' : '-'}$${Math.abs(financeDelta)}k</strong></div>
+        <div class="border-t border-slate-200 pt-2 flex justify-between text-sm font-black">
+          <span>🏦 結算後實際淨資產</span>
+          <span class="${G.nw >= 0 ? 'text-brand-600' : 'text-rose-600'}">${G.nw < 0 ? '-' : ''}$${Math.abs(G.nw)}k</span>
+        </div>
+      `;
+
+      const alertEl = document.getElementById('settle-alert');
+      const nextBtn = document.getElementById('settle-next-btn');
+
+      if (G.hp <= 0) {
+        alertEl.className = 'p-3 rounded-xl text-xs font-black bg-rose-100 text-rose-800 border border-rose-300';
+        alertEl.textContent = '🚑 你的健康度已歸零，將強制進入過勞 ICU 結局！';
+        alertEl.classList.remove('hidden');
+        nextBtn.textContent = '查看結局結算 ➔';
+      } else if (G.stageIdx >= 4 && G.nw <= -100) {
+        alertEl.className = 'p-3 rounded-xl text-xs font-black bg-rose-100 text-rose-800 border border-rose-300';
+        alertEl.textContent = '📉 40 歲後淨資產跌破 -$100k，觸發破產清算程序！';
+        alertEl.classList.remove('hidden');
+        nextBtn.textContent = '查看破產結算 ➔';
+      } else if (G.stageIdx <= 3 && G.nw < 0) {
+        alertEl.className = 'p-3 rounded-xl text-xs font-black bg-amber-100 text-amber-900 border border-amber-300';
+        alertEl.textContent = '⏳ 目前處於「40 歲前免破產清算保護期」，欠債已按每年 6% 計息，請盡快翻身！';
+        alertEl.classList.remove('hidden');
+        nextBtn.textContent = '進入下一個人生階段 ➔';
+      } else {
+        alertEl.classList.add('hidden');
+        nextBtn.textContent = G.stageIdx === STAGES.length - 1 ? '🏆 迎接 65 歲退休總結算 ➔' : '進入下一個人生階段 ➔';
+      }
+
+      addLog(`📊 ${st.shortAge}結算：淨資產 $${G.nw}k｜帳面累計 $${Math.round(G.taxCum)}k`);
+    }
+
+    function advanceStage() {
+      SFX.click();
+      if (G.hp <= 0) {
+        triggerEnding('bad_icu');
+        return;
+      }
+      if (G.stageIdx >= 4 && G.nw <= -100) {
+        triggerEnding('bad_bankrupt');
+        return;
+      }
+      G.stageIdx += 1;
+      if (G.stageIdx >= STAGES.length) {
+        triggerEnding(null);
+      } else {
+        startStage();
+      }
+    }
+
+    // =========================================================================
+    // 7. 平行宇宙實質購買力基準模型 & 結局判定
+    // =========================================================================
+    function calcParallel(career, mode) {
+      // mode: 'bachelor' | 'master' | 'lic_no' | 'lic_yes'
+      let nw = 10;
+      const vals = [10];
+      const realRate = 0.05;
+
+      STAGES.forEach((st, idx) => {
+        let earned = 0;
+        let tuition = 0;
+        if (idx === 0) {
+          tuition = 32;
+          earned = 14 * st.years;
+        } else if (idx === 1 && mode === 'master') {
+          tuition = 36;
+          earned = career.mSal * ACS_CURVES[career.curve][0] * 1;
+        } else {
+          let baseSal = career.bSal;
+          if (mode === 'master') baseSal = career.mSal;
+          else if (mode === 'lic_no') baseSal = Math.round(career.bSal * 0.62);
+          else if (mode === 'lic_yes') baseSal = career.bSal;
+          const curve = ACS_CURVES[career.curve][Math.max(0, st.acsIdx)];
+          earned = baseSal * curve * st.years;
+        }
+        const living = st.living * st.years;
+        const pre = nw + earned - living - tuition;
+        const delta = pre >= 0
+          ? pre * (Math.pow(1 + realRate, st.years * 0.5) - 1)
+          : -Math.abs(pre) * (Math.pow(1.06, st.years) - 1);
+        nw = Math.round(pre + delta);
+        vals.push(nw);
+      });
+      return { vals };
+    }
+
+    function findCrossAge(baseB, baseM) {
+      const ages = [18, 22, 25, 30, 35, 45, 55, 65];
+      for (let i = 2; i < ages.length; i++) {
+        if (baseM.vals[i] >= baseB.vals[i]) {
+          return ages[i];
+        }
+      }
+      return null;
+    }
+
+    function determineEnding(forceId, bFinal, mFinal) {
+      if (forceId) return ENDINGS.find(e => e.id === forceId);
+      const softAvg = (G.skills.COMM + G.skills.RESIL + G.skills.ENG + G.skills.DISC) / 4;
+
+      if (G.nw >= 4000 && G.hp >= 50) return ENDINGS.find(e => e.id === 'ssr_legend');
+      if (G.bg.cash < 0 && G.nw >= 2200) return ENDINGS.find(e => e.id === 'ssr_phoenix');
+      if (G.career.id === 'med' && G.nw >= 2600 && G.hp >= 45) return ENDINGS.find(e => e.id === 'sr_med_god');
+      if (G.career.id === 'law' && G.nw >= 2200 && G.skills.COMM >= 72) return ENDINGS.find(e => e.id === 'sr_law_part');
+      if (G.career.id === 'singer' && G.nw >= 2000 && G.skills.TECH >= 75) return ENDINGS.find(e => e.id === 'sr_singer');
+      if (G.career.id === 'dancer' && G.nw >= 1600 && G.skills.TECH >= 75) return ENDINGS.find(e => e.id === 'sr_dancer');
+      if (G.career.id === 'trader' && G.nw >= 2400) return ENDINGS.find(e => e.id === 'sr_trader');
+      if (G.faction === 'alt' && G.nw >= 2000 && G.career.taxRate < 0.45) return ENDINGS.find(e => e.id === 'sr_tycoon');
+      if (G.faction === 'academic' && !G.career.noMasterPrem && G.degree === 'master' && G.nw >= 2400 && G.nw >= bFinal) return ENDINGS.find(e => e.id === 'sr_master');
+      if (softAvg >= 78 && G.nw >= 1500) return ENDINGS.find(e => e.id === 'sr_soft');
+      if (G.career.id === 'farmer' && G.nw >= 1600 && G.skills.TECH >= 70) return ENDINGS.find(e => e.id === 'sr_farmer');
+      if (G.career.id === 'vendor' && G.nw >= 1600 && G.skills.COMM >= 70) return ENDINGS.find(e => e.id === 'sr_vendor');
+      if (G.career.id === 'contractor' && G.nw >= 1800 && G.hp >= 45) return ENDINGS.find(e => e.id === 'sr_boss');
+      if (G.nw >= 1800 && G.hp < 35) return ENDINGS.find(e => e.id === 'r_sickrich');
+      if (G.faction === 'academic' && !G.career.noMasterPrem && G.degree === 'bachelor' && G.nw >= 1500 && G.nw >= mFinal) return ENDINGS.find(e => e.id === 'r_early');
+      if (G.faction === 'academic' && G.nw >= 1000 && G.nw <= 2300 && G.hp >= 35 && G.hp <= 54) return ENDINGS.find(e => e.id === 'r_cage');
+      if (G.hp >= 72 && G.nw >= 400 && G.nw < 1500) return ENDINGS.find(e => e.id === 'r_zen');
+      return ENDINGS.find(e => e.id === 'n_ordinary');
+    }
+
+    function triggerEnding(forceId = null) {
+      const refCareer = G.faction === 'academic' ? G.career : ACADEMIC_CAREERS.find(c => c.id === 'cs');
+      const isLicCareer = !!G.career.noMasterPrem;
+
+      const baseB = isLicCareer ? calcParallel(refCareer, 'lic_no') : calcParallel(refCareer, 'bachelor');
+      const baseM = isLicCareer ? calcParallel(refCareer, 'lic_yes') : calcParallel(refCareer, 'master');
+      const crossAge = findCrossAge(baseB, baseM);
+
+      const ending = determineEnding(forceId, baseB.vals[7], baseM.vals[7]);
+      G.finalEnding = ending;
+      saveEndingData(ending.id, G.nw);
+
+      SFX.levelup();
+      showScreen('end');
+
+      const degLabel = G.faction === 'academic'
+        ? (G.career.noMasterPrem ? '執照經驗軌' : (G.degree === 'master' ? '碩士學歷' : '學士學歷'))
+        : '非學歷實戰派';
+
+      document.getElementById('end-tier-badge').textContent = `${ending.tier} 級結局`;
+      document.getElementById('end-job-summary').textContent = `${G.career.name}（${degLabel}）· ${G.bg.name} · ${DIFFS[G.diff].label}`;
+      document.getElementById('end-pixel-avatar').innerHTML = buildPixelCharSVG(G.career.id, { ageStage: 6, isTired: G.hp < 35 });
+      document.getElementById('end-icon').textContent = ending.icon;
+      document.getElementById('end-title').textContent = ending.name;
+      document.getElementById('end-desc').textContent = ending.desc;
+
+      document.getElementById('end-stat-nw').textContent = `${G.nw < 0 ? '-' : ''}$${Math.abs(Math.round(G.nw))}k`;
+      document.getElementById('end-stat-twd').textContent = `約 NT$ ${Math.round((G.nw * 32) / 10)} 萬`;
+      document.getElementById('end-stat-tax').textContent = `$${Math.round(G.taxCum)}k`;
+      const gapPct = G.actualCum > 0 ? Math.min(100, Math.round((G.taxCum / G.actualCum) * 100)) : 100;
+      document.getElementById('end-stat-gap').textContent = `揭露比 ${gapPct}%`;
+      document.getElementById('end-stat-hp').textContent = `${Math.round(G.hp)} / 100`;
+      document.getElementById('end-stat-cross').textContent = isLicCareer ? '看執照' : (crossAge ? `${crossAge} 歲` : '未反超');
+
+      document.getElementById('end-cross-pill').textContent = isLicCareer
+        ? `📜 ${refCareer.name}：執照經驗軌（無碩士溢酬數據）`
+        : (crossAge ? `✨ ${refCareer.name} 黃金交叉：碩士約於 ${crossAge} 歲反超學士` : `📌 ${refCareer.name} 碩士溢酬偏低，早賺複利更有優勢`);
+
+      document.getElementById('end-parallel-desc').textContent = isLicCareer
+        ? `本報告無【${refCareer.name}】碩士溢酬數據，改對照「無執照一般受僱（$${baseB.vals[7]}k）」與「取得執照資深執業（$${baseM.vals[7]}k）」軌跡，你的實際資產為 $${Math.round(G.nw)}k。`
+        : (G.faction === 'academic'
+          ? `對比同一科系（${refCareer.name}）在理論基準下的學士（$${baseB.vals[7]}k）與碩士（$${baseM.vals[7]}k），你的實際最終淨資產為 $${Math.round(G.nw)}k。`
+          : `將你的非學歷實戰資產（$${Math.round(G.nw)}k）對比熱門科系【資訊工程】的學士（$${baseB.vals[7]}k）與碩士（$${baseM.vals[7]}k）理論軌跡：`);
+
+      document.getElementById('end-blindspot-text').textContent = G.faction === 'alt'
+        ? `你選擇的【${G.career.name}】報稅揭露率約 ${Math.round(G.career.taxRate * 100)}%。國稅局資料庫裡看到的你只有 $${Math.round(G.taxCum)}k，但你實際經手的總收入高達 $${Math.round(G.actualCum)}k——這正是官方薪資調查難以捕捉的「統計盲區」！`
+        : `作為全時受僱的受薪階級，你的每一分薪水（$${Math.round(G.taxCum)}k）都 100% 透明呈現在國稅局與官方薪資統計資料庫中，也因此擁有最穩定的貸款信用與職涯保值度。`;
+
+      const maxBar = Math.max(1, G.actualCum, G.taxCum);
+      document.getElementById('end-blindspot-bars').innerHTML = `
+        <div>
+          <div class="flex justify-between text-xs font-black mb-1"><span>💰 真實累計總收入</span><span class="text-brand-600">$${Math.round(G.actualCum)}k</span></div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-brand-500" style="width:${Math.round((G.actualCum / maxBar) * 100)}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-black mb-1"><span>🧾 國稅局帳面累計</span><span class="text-sky-600">$${Math.round(G.taxCum)}k</span></div>
+          <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-sky-500" style="width:${Math.round((G.taxCum / maxBar) * 100)}%"></div></div>
+        </div>`;
+
+      renderEndCharts(refCareer, baseB, baseM);
+      renderReportBridge(refCareer, baseB, baseM, crossAge, gapPct);
+    }
+
+    function renderReportBridge(refCareer, baseB, baseM, crossAge, gapPct) {
+      const softAvg = Math.round((G.skills.COMM + G.skills.RESIL + G.skills.ENG + G.skills.DISC) / 4);
+      const cards = [
+        {
+          tag: '📌 對應簡報 P.3–P.4｜文憑派 vs. 早賺派',
+          title: G.career.noMasterPrem ? '執照與實務經驗才是核心門檻' : '多讀兩年真的比較賺嗎？',
+          body: G.career.noMasterPrem
+            ? `本專題報告 P.4 並無【${refCareer.name}】的學碩溢酬實證數據；實際上這類專業高度依賴「國家執照（國考）與臨床／辦案經驗」（對應報告 P.6–P.7 醫療／法律專業軌跡）。本局你最終累積 $${Math.round(G.nw)}k，真實反映了專業執照與年資複利的威力！`
+            : (G.faction === 'academic'
+              ? (G.degree === 'master'
+                  ? `你選擇了「文憑派」承擔 $36k 學費與 2 年零薪機會成本。簡報實證顯示【${refCareer.name}】碩士溢酬達 +${refCareer.prem}%，理論黃金交叉約在 ${crossAge || '退休前'} 歲；本局你最終累積 $${Math.round(G.nw)}k，親身驗證了高溢酬科系長期複利的爆發力！`
+                  : `你選擇了「早點出社會派」(#早買早享受、早賺早累積)。簡報指出學士雖起薪較低，但省下 2 年學費與時間成本；若你的最終資產 ($${Math.round(G.nw)}k) 跑贏碩士基準 ($${baseM.vals[7]}k)，證明了「早期複利 + 實戰力」足以抗衡文憑！`)
+              : `你走上了簡報 P.2–P.3 提到的「非全時受僱／三叔公路線」！你的報稅揭露比僅 ${gapPct}%，正因如此，這類高風險高波動的現金流很難出現在官方薪資統計裡，容易讓人產生「讀書無用」的倖存者偏差。`)
+        },
+        {
+          tag: '📌 對應簡報 P.6–P.7｜四象限工時 × 職涯保值度',
+          title: '高薪、高工時與健康的取捨',
+          body: `你的路線每週平均工時高達 ${G.career.hrs} 小時，最終健康度為 ${Math.round(G.hp)}/100。正如簡報 P.6「每週工時與年薪四象限」與 P.7 ACS PUMS 年齡曲線所示：頂尖高薪職業（醫、法、電資、管理）多伴隨長工時與高壓力，如何在收入爬升與健康之間取得平衡，是比起薪更重要的課題。`
+        },
+        {
+          tag: '📌 對應簡報 P.11 & P.14｜企業最愛特質與 80% 痛點',
+          title: `你的軟實力平均：${softAvg} 分（抗壓 ${Math.round(G.skills.RESIL)} / 態度 ${Math.round(G.skills.DISC)}）`,
+          body: `簡報引用的經理人調查指出：企業最重視「工作態度 82.2%」與「溝通 81.9%」，而高達 80% 職場新人敗在「抗壓能力不足」。${softAvg >= 70 ? '你在這局把軟實力拉高到頂尖水準，這正是讓你化解無數職場地雷、收入倍率翻紅的真正護城河！' : '這局你的軟實力偏低，應該深切感受到：光靠文憑或硬技術，遇上職場壓力與政治風暴依然容易翻車！'}`
+        },
+        {
+          tag: '📌 對應簡報 P.16–P.22｜O*NET 六大領域知識指紋',
+          title: `跨領域共通神技「英文跨界」：${Math.round(G.skills.ENG)} 分`,
+          body: `我們透過 O*NET 熱力圖分析發現，無論工科、商管、醫護或人文社科，「English Language（英文）」幾乎都是跨領域最高分的共通核心知識！${G.skills.ENG >= 65 ? '你點高了英文能力，順利解鎖了外商、頂刊與國際合作的高額紅利！' : '下一次試著把英文點高，你會發現跨國紅利與薪資天花板將完全不同！'}`
+        }
+      ];
+
+      document.getElementById('report-bridge-grid').innerHTML = cards.map(c => `
+        <div class="p-4 rounded-xl bg-white border border-orange-200/80 shadow-sm space-y-1.5">
+          <div class="text-[11px] font-black text-brand-600">${c.tag}</div>
+          <div class="font-black text-slate-900 text-sm">${c.title}</div>
+          <p class="text-xs text-slate-600 leading-relaxed">${c.body}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('report-final-takeaway').textContent =
+        '回到我們報告的最終結論：「讀書不一定能保證暴富，但學歷與科系決定了你在全時受僱市場的『進場門票』與『長期保值度』；而真正決定你能不能在 18 到 65 歲之間順風順水、戰勝市場平均的，永遠是『抗壓、溝通、態度、英文』這四大跨領域軟實力，以及守住健康與財商風控的智慧！」';
+    }
+
+    // =========================================================================
+    // 8. Chart.js 圖表、分享與 20 結局圖鑑
+    // =========================================================================
+    function initLiveChart() {
+      if (typeof Chart === 'undefined') return;
+      try {
+        if (liveChartInst) liveChartInst.destroy();
+        const ctx = document.getElementById('liveChart').getContext('2d');
+        liveChartInst = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: G.historyLabels,
+            datasets: [
+              {
+                label: '實際淨資產',
+                data: G.historyNW,
+                borderColor: '#FF6B2C',
+                backgroundColor: 'rgba(255,107,44,0.12)',
+                fill: true,
+                borderWidth: 2.5,
+                tension: 0.3
+              },
+              {
+                label: '國稅局帳面累計',
+                data: G.historyTax,
+                borderColor: '#0284C7',
+                borderDash: [4, 4],
+                borderWidth: 2,
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, padding: 10, font: { size: 11 } }
+              }
+            },
+            scales: {
+              y: { ticks: { callback: v => `$${v}k`, font: { size: 10 } } },
+              x: { ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      } catch (e) {
+        console.error('Live chart init failed:', e);
+      }
+    }
+
+    function updateLiveChart() {
+      if (!liveChartInst) return;
+      try {
+        liveChartInst.data.labels = G.historyLabels;
+        liveChartInst.data.datasets[0].data = G.historyNW;
+        liveChartInst.data.datasets[1].data = G.historyTax;
+        liveChartInst.update();
+      } catch (e) {
+        console.error('Live chart update failed:', e);
+      }
+    }
+
+    function renderEndCharts(refCareer, baseB, baseM) {
+      if (typeof Chart === 'undefined') return;
+      try {
+        if (endParallelChartInst) endParallelChartInst.destroy();
+        if (endRadarChartInst) endRadarChartInst.destroy();
+
+        const labels = ['18歲', '22歲', '25歲', '30歲', '35歲', '45歲', '55歲', '65歲'];
+        const myData = labels.map((_, i) => G.historyNW[i] !== undefined ? G.historyNW[i] : null);
+        const isLic = !!G.career.noMasterPrem;
+
+        endParallelChartInst = new Chart(document.getElementById('endParallelChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              { label: `你的實際資產 (${G.career.name})`, data: myData, borderColor: '#FF6B2C', backgroundColor: 'rgba(255,107,44,0.12)', fill: true, borderWidth: 3, tension: 0.3 },
+              { label: isLic ? `平行基準：${refCareer.name}無執照一般受僱` : `平行基準：${refCareer.name}學士`, data: baseB.vals, borderColor: '#2563EB', borderDash: [6, 4], borderWidth: 2.5, tension: 0.3 },
+              { label: isLic ? `平行基準：${refCareer.name}取得執照資深執業` : `平行基準：${refCareer.name}碩士`, data: baseM.vals, borderColor: '#10B981', borderDash: [3, 3], borderWidth: 2.5, tension: 0.3 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { y: { ticks: { callback: v => `$${v}k` } } } }
+        });
+
+        endRadarChartInst = new Chart(document.getElementById('endRadarChart').getContext('2d'), {
+          type: 'radar',
+          data: {
+            labels: SKILL_KEYS.map(k => SKILL_META[k].name),
+            datasets: [{
+              label: '65歲最終能力',
+              data: SKILL_KEYS.map(k => Math.round(G.skills[k])),
+              backgroundColor: 'rgba(255,107,44,0.22)',
+              borderColor: '#FF6B2C',
+              pointBackgroundColor: '#EA580C',
+              borderWidth: 2
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25, display: false } } }, plugins: { legend: { display: false } } }
+        });
+      } catch (e) {
+        console.error('End charts render failed:', e);
+      }
+    }
+
+    function copyShareResult() {
+      if (!G || !G.finalEnding) return;
+      const degTxt = G.faction === 'academic' ? (G.career.noMasterPrem ? '執照經驗軌' : (G.degree === 'master' ? '碩士' : '學士')) : '非學歷實戰派';
+      const txt = `🎮【多讀幾年真的比較賺嗎？職涯人生模擬器 5.0】\n` +
+        `👤 路線：${G.career.name}（${degTxt}）｜出身：${G.bg.name}\n` +
+        `🏆 解鎖結局：【${G.finalEnding.tier}】${G.finalEnding.icon} ${G.finalEnding.name}\n` +
+        `💰 最終實際淨資產：$${Math.round(G.nw)}k USD（約 NT$ ${Math.round((G.nw * 32) / 10)} 萬）\n` +
+        `🧾 國稅局帳面累計：$${Math.round(G.taxCum)}k｜❤️ 健康度：${Math.round(G.hp)}/100\n` +
+        `你敢來挑戰我的資產紀錄嗎？`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 已複製戰績！快貼給同學炫耀吧！');
+      } catch (e) {
+        showToast('⚠️ 無法自動複製，請直接截圖分享！');
+      }
+    }
+
+    function openGalleryModal() {
+      SFX.click();
+      const saved = getSavedData();
+      document.getElementById('modal-unlocked-count').textContent = saved.unlocked.length;
+      document.getElementById('modal-best-nw').textContent = `$${saved.bestNW}k`;
+      document.getElementById('gallery-grid').innerHTML = ENDINGS.map(e => {
+        const has = saved.unlocked.includes(e.id);
+        return `<div class="p-3.5 rounded-xl border ${has ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200 bg-slate-50 opacity-70'} space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xl">${has ? e.icon : '🔒'}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-black ${e.tier === 'SSR' ? 'bg-amber-500 text-white' : (e.tier === 'SR' ? 'bg-purple-600 text-white' : (e.tier === 'BAD' ? 'bg-rose-600 text-white' : 'bg-slate-600 text-white'))}">${e.tier}</span>
+          </div>
+          <div class="font-black text-sm text-slate-900">${has ? e.name : '未解鎖結局'}</div>
+          <div class="text-[11px] text-slate-500 leading-snug">${has ? e.desc : `解鎖條件：${e.hint}`}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('gallery-modal').classList.remove('hidden');
+    }
+
+    function closeGalleryModal() {
+      SFX.click();
+      document.getElementById('gallery-modal').classList.add('hidden');
+    }
+
+    // 明確將所有 HTML onclick 綁定函式掛載至全域 window
+    Object.assign(window, {
+      toggleSFX,
+      openGalleryModal,
+      closeGalleryModal,
+      goSetup,
+      setDifficulty,
+      rollBirth,
+      tweakSkill,
+      switchFaction,
+      selectDegree,
+      selectCareer,
+      startGame,
+      pokeAvatar,
+      switchSideTab,
+      pickFocus,
+      chooseEvent,
+      nextAfterEvent,
+      advanceStage,
+      copyShareResult
+    });
+
+    // 穩健的頁面初始化
+    let appInitialized = false;
+    function initApp() {
+      if (appInitialized) return;
+      appInitialized = true;
+      try {
+        updateHeaderGalleryCount();
+        rollBirth(false);
+        setDifficulty('hard');
+        switchFaction('academic');
+      } catch (e) {
+        console.error('App init failed:', e);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
